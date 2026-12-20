@@ -33,20 +33,31 @@
   .chip { border: 1px solid var(--line); background: var(--chip); color: var(--fg); border-radius: 999px;
     padding: 4px 12px; font: inherit; font-size: 14px; cursor: pointer; }
   .chip[aria-pressed="true"] { background: var(--c); border-color: var(--e); font-weight: 600; }
-  .top { display: flex; align-items: center; gap: 8px; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .toggle { display: flex; align-items: center; gap: 4px; border: 0; background: none; color: var(--fg);
     padding: 4px 2px; font: inherit; font-size: 14px; cursor: pointer; flex: none; }
   .toggle svg { transition: transform .15s; }
   .toggle[aria-expanded="false"] svg { transform: rotate(-90deg); }
+  /* 펼침: 배역 목록이 막대 아래 한 줄을 다 쓴다 */
+  .chips { order: 1; flex-basis: 100%; }
+  /* 접힘: 고른 배역만 화살표 옆에 한 줄로, 넘치면 옆으로 밀어서 본다 */
+  .collapsed .top { flex-wrap: nowrap; }
+  .collapsed .chips { order: 0; flex: 0 1 auto; min-width: 40px; flex-wrap: nowrap; overflow-x: auto;
+    scrollbar-width: none; }
+  .collapsed .chips::-webkit-scrollbar { display: none; }
+  /* 밀어서 볼 배역이 더 있으면 오른쪽 끝이 흐려진다 */
+  .collapsed .chips.more { mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent); }
+  .collapsed .chip { flex: none; padding: 2px 10px; font-size: 13px; }
+  .collapsed .acts { flex: none; }
   .collapsed .chip[aria-pressed="false"], .collapsed .clear { display: none; }
   .collapsed .chips:not(:has(.chip[aria-pressed="true"])) { display: none; }
-  .chips { margin-top: 8px; }
-  .search { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 4px; }
-  .search input { width: 110px; min-width: 60px; flex: 0 1 auto; border: 1px solid var(--line); background: var(--chip); color: var(--fg);
+  .search { display: contents; }
+  .search input { width: 110px; min-width: 52px; flex: 0 1 110px; border: 1px solid var(--line); background: var(--chip); color: var(--fg);
     border-radius: 6px; padding: 4px 8px; font: inherit; font-size: 14px; }
+  .search output, .nav { flex: none; }
   .search output { font-size: 12px; color: var(--muted); white-space: nowrap; }
   .nav { border: 1px solid var(--line); background: var(--chip); color: var(--fg); border-radius: 6px;
-    width: 26px; height: 26px; padding: 0; font-size: 11px; cursor: pointer; flex: none; }
+    width: 22px; height: 24px; padding: 0; font-size: 11px; cursor: pointer; flex: none; }
   .nav[hidden] { display: none; }
   .acts { display: flex; gap: 10px; flex: none; font-size: 14px; margin-left: auto; }
   .acts a { color: var(--fg); text-decoration: none; }
@@ -76,12 +87,11 @@
     <div class="top">
       <button class="toggle" id="toggle" aria-expanded="true" aria-controls="chips" aria-label="배역 목록 접기/펴기">
         <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>배역</span>
       </button>
+      <div class="chips" id="chips" role="group" aria-label="배역 선택"></div>
       <div class="search"><input id="q" type="search" placeholder="검색" aria-label="대본 검색"><output id="hits"></output><button class="nav" id="prev" aria-label="이전 결과" hidden>▲</button><button class="nav" id="next" aria-label="다음 결과" hidden>▼</button></div>
       <nav class="acts" id="acts" aria-label="막 이동"></nav>
     </div>
-    <div class="chips" id="chips" role="group" aria-label="배역 선택"></div>
   </div>
 </header>
 <main id="script">불러오는 중…</main>
@@ -164,12 +174,22 @@ function update() {
     b.style.cssText = i !== undefined ? colorVars(i) : '';
   }
   document.getElementById('clear').hidden = !selected.size;
+  markOverflow();
 }
+
+// 접힌 배역 줄이 넘치면 .more 표시
+function markOverflow() {
+  const c = document.getElementById('chips');
+  c.classList.toggle('more', c.scrollWidth - c.scrollLeft - c.clientWidth > 2);
+}
+addEventListener('resize', markOverflow);
+document.getElementById('chips').addEventListener('scroll', markOverflow);
 
 function setFolded(folded) {
   document.getElementById('bar').classList.toggle('collapsed', folded);
   document.getElementById('toggle').setAttribute('aria-expanded', !folded);
   put(FOLD, folded);
+  markOverflow();
 }
 setFolded(get(FOLD) === true);
 document.getElementById('toggle').onclick = () =>
