@@ -7,12 +7,20 @@
 <style>
   :root {
     --bg: #fbfaf7; --fg: #1f1f1f; --muted: #6b6b6b; --line: #e6e3dc;
-    --hl: #fff1a8; --hl-edge: #e0b300; --chip: #ffffff; --chip-on: #1f1f1f; --chip-on-fg: #ffffff;
+    --chip: #ffffff;
+    /* 선택한 배역 색: 배경 / 왼쪽 선 */
+    --c0: #fff1a8; --e0: #e0b300;
+    --c1: #d6e8ff; --e1: #3b82f6;
+    --c2: #d7f5dc; --e2: #22a04b;
+    --c3: #ffdbe7; --e3: #e0457b;
+    --c4: #ffe2c7; --e4: #ea7a1a;
+    --c5: #e9ddff; --e5: #8b5cf6;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #17171a; --fg: #ececec; --muted: #9a9a9a; --line: #2c2c31;
-      --hl: #4a3f12; --hl-edge: #e0b300; --chip: #222226; --chip-on: #ececec; --chip-on-fg: #17171a;
+      --chip: #222226;
+      --c0: #4a3f12; --c1: #1c3354; --c2: #173d22; --c3: #4a1d2d; --c4: #4a2c12; --c5: #33254f;
     }
   }
   * { box-sizing: border-box; }
@@ -24,9 +32,17 @@
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip { border: 1px solid var(--line); background: var(--chip); color: var(--fg); border-radius: 999px;
     padding: 4px 12px; font: inherit; font-size: 14px; cursor: pointer; }
-  .chip[aria-pressed="true"] { background: var(--chip-on); color: var(--chip-on-fg); border-color: var(--chip-on); }
-  .chip small { color: inherit; opacity: .6; margin-left: 4px; }
-  .status { margin-top: 6px; font-size: 13px; color: var(--muted); }
+  .chip[aria-pressed="true"] { background: var(--c); border-color: var(--e); font-weight: 600; }
+  .top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .toggle { border: 1px solid var(--line); background: var(--chip); color: var(--fg); border-radius: 6px;
+    padding: 2px 10px; font: inherit; font-size: 14px; cursor: pointer; }
+  .toggle::after { content: " ▴"; }
+  .toggle[aria-expanded="false"]::after { content: " ▾"; }
+  .collapsed .chips { display: none; }
+  .collapsed .top { margin-bottom: 0; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px;
+    background: var(--c); border: 2px solid var(--e); vertical-align: -1px; }
+  .status { font-size: 13px; color: var(--muted); }
   .status button { font: inherit; background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
   main { max-width: 760px; margin: 0 auto; padding: 16px 16px 80px; }
   h1 { font-size: 28px; margin: 8px 0 4px; }
@@ -37,15 +53,18 @@
   .line { margin: 2px -10px; padding: 4px 10px; border-left: 4px solid transparent; border-radius: 4px; }
   .line b { margin-right: 4px; }
   .line i { color: var(--muted); }
-  .line.on { background: var(--hl); border-left-color: var(--hl-edge); }
+  .line.on { background: var(--c); border-left-color: var(--e); }
   .error { color: #c0392b; }
 </style>
 </head>
 <body>
 <header>
-  <div class="bar">
+  <div class="bar" id="bar">
+    <div class="top">
+      <button class="toggle" id="toggle" aria-expanded="true" aria-controls="chips">배역</button>
+      <div class="status" id="status"></div>
+    </div>
     <div class="chips" id="chips" role="group" aria-label="배역 선택"></div>
-    <div class="status" id="status"></div>
   </div>
 </header>
 <main id="script">불러오는 중…</main>
@@ -54,14 +73,25 @@
 import { parseScript } from './parse.js';
 
 const KEY = 'friends-selected';
-const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
-const save = v => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} };
+const FOLD = 'friends-folded';
+const COLORS = 6;
+const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // 대사 안의 (지문)은 기울임으로
 const withDirections = s => esc(s).replace(/\([^)]*\)/g, m => `<i>${m}</i>`);
+const colorVars = i => `--c:var(--c${i});--e:var(--e${i})`;
 
-let selected = new Set(load());
+// 선택한 배역 -> 색 번호. 고른 순서대로 비어 있는 가장 앞 색을 받는다.
+const saved = get(KEY);
+let selected = new Map(saved && !Array.isArray(saved) ? Object.entries(saved) : []);
+const save = () => put(KEY, Object.fromEntries(selected));
+function pick(name) {
+  const used = new Set(selected.values());
+  let i = 0; while (used.has(i) && i < COLORS) i++;
+  selected.set(name, i % COLORS);
+}
 
 function render(items) {
   const main = document.getElementById('script');
@@ -81,33 +111,52 @@ function render(items) {
 function renderChips(items) {
   const counts = new Map();
   for (const it of items) if (it.type === 'line') for (const s of it.speakers) if (s !== 'All') counts.set(s, (counts.get(s) || 0) + 1);
-  const names = [...counts].sort((a, b) => b[1] - a[1]);
-  selected = new Set([...selected].filter(n => counts.has(n)));
+  const names = [...counts].sort((a, b) => b[1] - a[1]).map(([n]) => n);
+  for (const n of selected.keys()) if (!counts.has(n)) selected.delete(n);
   const chips = document.getElementById('chips');
-  chips.innerHTML = names.map(([n, c]) =>
-    `<button class="chip" data-name="${esc(n)}" aria-pressed="false">${esc(n)}<small>${c}</small></button>`).join('');
+  chips.innerHTML = names.map(n =>
+    `<button class="chip" data-name="${esc(n)}" aria-pressed="false">${esc(n)}</button>`).join('');
   chips.onclick = e => {
     const b = e.target.closest('.chip'); if (!b) return;
     const n = b.dataset.name;
-    selected.has(n) ? selected.delete(n) : selected.add(n);
-    save([...selected]); update();
+    selected.has(n) ? selected.delete(n) : pick(n);
+    save(); update();
   };
 }
 
 function update() {
   let n = 0;
+  const first = [...selected.values()][0];
   for (const el of document.querySelectorAll('.line')) {
     const sp = el.dataset.speakers.split('|');
-    const on = selected.size > 0 && sp.some(s => s === 'All' || selected.has(s));
-    el.classList.toggle('on', on); if (on) n++;
+    // 공동 대사는 먼저 나오는 선택 배역 색, All은 첫 번째로 고른 배역 색
+    const hit = sp.find(s => selected.has(s));
+    const i = hit !== undefined ? selected.get(hit) : (sp.includes('All') && selected.size ? first : undefined);
+    el.classList.toggle('on', i !== undefined);
+    el.style.cssText = i !== undefined ? colorVars(i) : '';
+    if (i !== undefined) n++;
   }
-  for (const b of document.querySelectorAll('.chip')) b.setAttribute('aria-pressed', selected.has(b.dataset.name));
+  for (const b of document.querySelectorAll('.chip')) {
+    const i = selected.get(b.dataset.name);
+    b.setAttribute('aria-pressed', i !== undefined);
+    b.style.cssText = i !== undefined ? colorVars(i) : '';
+  }
   const status = document.getElementById('status');
   status.innerHTML = selected.size
-    ? `${esc([...selected].join(', '))} · 대사 ${n}줄 · <button id="clear">선택 해제</button>`
+    ? [...selected].map(([name, i]) => `<span style="${colorVars(i)}"><span class="dot"></span>${esc(name)}</span>`).join(' ')
+      + ` · 대사 ${n}줄 · <button id="clear">선택 해제</button>`
     : '배역을 누르면 그 배역의 대사가 강조됩니다 (여러 개 선택 가능)';
-  const c = document.getElementById('clear'); if (c) c.onclick = () => { selected.clear(); save([]); update(); };
+  const c = document.getElementById('clear'); if (c) c.onclick = () => { selected.clear(); save(); update(); };
 }
+
+function setFolded(folded) {
+  document.getElementById('bar').classList.toggle('collapsed', folded);
+  document.getElementById('toggle').setAttribute('aria-expanded', !folded);
+  put(FOLD, folded);
+}
+setFolded(get(FOLD) === true);
+document.getElementById('toggle').onclick = () =>
+  setFolded(document.getElementById('toggle').getAttribute('aria-expanded') === 'true');
 
 try {
   const res = await fetch('script.txt', { cache: 'no-cache' });
