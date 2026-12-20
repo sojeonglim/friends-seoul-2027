@@ -33,17 +33,27 @@
   .chip { border: 1px solid var(--line); background: var(--chip); color: var(--fg); border-radius: 999px;
     padding: 4px 12px; font: inherit; font-size: 14px; cursor: pointer; }
   .chip[aria-pressed="true"] { background: var(--c); border-color: var(--e); font-weight: 600; }
-  .top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-  .toggle { border: 1px solid var(--line); background: var(--chip); color: var(--fg); border-radius: 6px;
-    padding: 2px 10px; font: inherit; font-size: 14px; cursor: pointer; }
-  .toggle::after { content: " ▴"; }
-  .toggle[aria-expanded="false"]::after { content: " ▾"; }
+  .top { display: flex; align-items: center; gap: 8px; }
+  .toggle { display: flex; align-items: center; gap: 4px; border: 0; background: none; color: var(--fg);
+    padding: 4px 2px; font: inherit; font-size: 14px; cursor: pointer; flex: none; }
+  .toggle svg { transition: transform .15s; }
+  .toggle[aria-expanded="false"] svg { transform: rotate(-90deg); }
   .collapsed .chips { display: none; }
-  .collapsed .top { margin-bottom: 0; }
-  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px;
-    background: var(--c); border: 2px solid var(--e); vertical-align: -1px; }
-  .status { font-size: 13px; color: var(--muted); }
-  .status button { font: inherit; background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
+  .chips { margin-top: 8px; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--e); }
+  .search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; }
+  .search input { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--chip); color: var(--fg);
+    border-radius: 6px; padding: 4px 8px; font: inherit; font-size: 14px; }
+  .search output { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .acts { display: flex; gap: 10px; flex: none; font-size: 14px; }
+  .acts a { color: var(--fg); text-decoration: none; }
+  .acts a:hover { text-decoration: underline; }
+  .clear { border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px;
+    text-decoration: underline; cursor: pointer; padding: 4px; }
+  mark { background: #ffb347; color: inherit; border-radius: 2px; }
+  mark.cur { outline: 2px solid var(--fg); }
+  h2 { scroll-margin-top: 110px; }
+  .line, .scene, .direction { scroll-margin-top: 130px; }
   main { max-width: 760px; margin: 0 auto; padding: 16px 16px 80px; }
   h1 { font-size: 28px; margin: 8px 0 4px; }
   .meta { color: var(--muted); font-size: 14px; margin: 0; }
@@ -61,8 +71,12 @@
 <header>
   <div class="bar" id="bar">
     <div class="top">
-      <button class="toggle" id="toggle" aria-expanded="true" aria-controls="chips">배역</button>
-      <div class="status" id="status"></div>
+      <button class="toggle" id="toggle" aria-expanded="true" aria-controls="chips" aria-label="배역 목록 접기/펴기">
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span id="legend">배역</span>
+      </button>
+      <label class="search"><input id="q" type="search" placeholder="검색" aria-label="대본 검색"><output id="hits"></output></label>
+      <nav class="acts" id="acts" aria-label="막 이동"></nav>
     </div>
     <div class="chips" id="chips" role="group" aria-label="배역 선택"></div>
   </div>
@@ -95,17 +109,22 @@ function pick(name) {
 
 function render(items) {
   const main = document.getElementById('script');
+  let act = 0;
   main.innerHTML = items.map(it => {
     switch (it.type) {
       case 'title': return `<h1>${esc(it.text)}</h1>`;
       case 'meta': return `<p class="meta">${esc(it.text)}</p>`;
-      case 'act': return `<h2>${esc(it.text)}</h2>`;
+      case 'act': return `<h2 id="act-${++act}">${esc(it.text)}</h2>`;
       case 'scene': return `<p class="scene">${esc(it.text)}</p>`;
       case 'direction': return `<p class="direction">${esc(it.text)}</p>`;
       case 'line': return `<p class="line" data-speakers="${esc(it.speakers.join('|'))}"><b>${esc(it.speaker)}:</b>${withDirections(it.text)}</p>`;
       default: return `<p>${esc(it.text)}</p>`;
     }
   }).join('');
+  document.getElementById('acts').innerHTML = items.filter(it => it.type === 'act')
+    .map((it, i) => `<a href="#act-${i + 1}">${esc(it.text)}</a>`).join('');
+  // 검색용 원래 내용
+  for (const el of main.querySelectorAll('p, h2')) el.dataset.html = el.innerHTML;
 }
 
 function renderChips(items) {
@@ -115,8 +134,10 @@ function renderChips(items) {
   for (const n of selected.keys()) if (!counts.has(n)) selected.delete(n);
   const chips = document.getElementById('chips');
   chips.innerHTML = names.map(n =>
-    `<button class="chip" data-name="${esc(n)}" aria-pressed="false">${esc(n)}</button>`).join('');
+    `<button class="chip" data-name="${esc(n)}" aria-pressed="false">${esc(n)}</button>`).join('')
+    + '<button class="clear" id="clear" hidden>선택 해제</button>';
   chips.onclick = e => {
+    if (e.target.id === 'clear') { selected.clear(); save(); update(); return; }
     const b = e.target.closest('.chip'); if (!b) return;
     const n = b.dataset.name;
     selected.has(n) ? selected.delete(n) : pick(n);
@@ -125,7 +146,6 @@ function renderChips(items) {
 }
 
 function update() {
-  let n = 0;
   const first = [...selected.values()][0];
   for (const el of document.querySelectorAll('.line')) {
     const sp = el.dataset.speakers.split('|');
@@ -134,19 +154,16 @@ function update() {
     const i = hit !== undefined ? selected.get(hit) : (sp.includes('All') && selected.size ? first : undefined);
     el.classList.toggle('on', i !== undefined);
     el.style.cssText = i !== undefined ? colorVars(i) : '';
-    if (i !== undefined) n++;
   }
   for (const b of document.querySelectorAll('.chip')) {
     const i = selected.get(b.dataset.name);
     b.setAttribute('aria-pressed', i !== undefined);
     b.style.cssText = i !== undefined ? colorVars(i) : '';
   }
-  const status = document.getElementById('status');
-  status.innerHTML = selected.size
-    ? [...selected].map(([name, i]) => `<span style="${colorVars(i)}"><span class="dot"></span>${esc(name)}</span>`).join(' ')
-      + ` · 대사 ${n}줄 · <button id="clear">선택 해제</button>`
-    : '배역을 누르면 그 배역의 대사가 강조됩니다 (여러 개 선택 가능)';
-  const c = document.getElementById('clear'); if (c) c.onclick = () => { selected.clear(); save(); update(); };
+  document.getElementById('legend').innerHTML = selected.size
+    ? [...selected.values()].map(i => `<span class="dot" style="${colorVars(i)}"></span>`).join('')
+    : '배역';
+  document.getElementById('clear').hidden = !selected.size;
 }
 
 function setFolded(folded) {
@@ -157,6 +174,44 @@ function setFolded(folded) {
 setFolded(get(FOLD) === true);
 document.getElementById('toggle').onclick = () =>
   setFolded(document.getElementById('toggle').getAttribute('aria-expanded') === 'true');
+
+// 검색: 대사·지문 안의 글자를 표시하고 Enter로 다음 결과로 이동
+let marks = [], cur = -1;
+function search(q) {
+  for (const el of document.querySelectorAll('#script [data-html]')) el.innerHTML = el.dataset.html;
+  marks = []; cur = -1;
+  const hits = document.getElementById('hits');
+  if (!q) { hits.textContent = ''; return; }
+  const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+  for (const el of document.querySelectorAll('#script [data-html]')) {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const t of nodes) {
+      if (!re.test(t.data)) continue; re.lastIndex = 0;
+      const frag = document.createDocumentFragment(); let last = 0;
+      for (const m of t.data.matchAll(re)) {
+        frag.append(t.data.slice(last, m.index));
+        const mk = document.createElement('mark'); mk.textContent = m[0]; frag.append(mk); marks.push(mk);
+        last = m.index + m[0].length;
+      }
+      frag.append(t.data.slice(last)); t.replaceWith(frag);
+    }
+  }
+  hits.textContent = marks.length ? `${marks.length}` : '없음';
+  next(1);
+}
+function next(step) {
+  if (!marks.length) return;
+  marks[cur]?.classList.remove('cur');
+  cur = (cur + step + marks.length) % marks.length;
+  marks[cur].classList.add('cur');
+  marks[cur].scrollIntoView({ block: 'center' });
+  document.getElementById('hits').textContent = `${cur + 1}/${marks.length}`;
+}
+const q = document.getElementById('q');
+let timer;
+q.oninput = () => { clearTimeout(timer); timer = setTimeout(() => search(q.value.trim()), 200); };
+q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); next(e.shiftKey ? -1 : 1); } };
 
 try {
   const res = await fetch('script.txt', { cache: 'no-cache' });
