@@ -38,14 +38,17 @@
     padding: 4px 2px; font: inherit; font-size: 14px; cursor: pointer; flex: none; }
   .toggle svg { transition: transform .15s; }
   .toggle[aria-expanded="false"] svg { transform: rotate(-90deg); }
-  .collapsed .chips { display: none; }
+  .collapsed .chip[aria-pressed="false"], .collapsed .clear { display: none; }
+  .collapsed .chips:not(:has(.chip[aria-pressed="true"])) { display: none; }
   .chips { margin-top: 8px; }
-  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--e); }
-  .search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; }
-  .search input { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--chip); color: var(--fg);
+  .search { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 4px; }
+  .search input { width: 110px; min-width: 60px; flex: 0 1 auto; border: 1px solid var(--line); background: var(--chip); color: var(--fg);
     border-radius: 6px; padding: 4px 8px; font: inherit; font-size: 14px; }
   .search output { font-size: 12px; color: var(--muted); white-space: nowrap; }
-  .acts { display: flex; gap: 10px; flex: none; font-size: 14px; }
+  .nav { border: 1px solid var(--line); background: var(--chip); color: var(--fg); border-radius: 6px;
+    width: 26px; height: 26px; padding: 0; font-size: 11px; cursor: pointer; flex: none; }
+  .nav[hidden] { display: none; }
+  .acts { display: flex; gap: 10px; flex: none; font-size: 14px; margin-left: auto; }
   .acts a { color: var(--fg); text-decoration: none; }
   .acts a:hover { text-decoration: underline; }
   .clear { border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px;
@@ -73,9 +76,9 @@
     <div class="top">
       <button class="toggle" id="toggle" aria-expanded="true" aria-controls="chips" aria-label="배역 목록 접기/펴기">
         <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span id="legend">배역</span>
+        <span>배역</span>
       </button>
-      <label class="search"><input id="q" type="search" placeholder="검색" aria-label="대본 검색"><output id="hits"></output></label>
+      <div class="search"><input id="q" type="search" placeholder="검색" aria-label="대본 검색"><output id="hits"></output><button class="nav" id="prev" aria-label="이전 결과" hidden>▲</button><button class="nav" id="next" aria-label="다음 결과" hidden>▼</button></div>
       <nav class="acts" id="acts" aria-label="막 이동"></nav>
     </div>
     <div class="chips" id="chips" role="group" aria-label="배역 선택"></div>
@@ -160,9 +163,6 @@ function update() {
     b.setAttribute('aria-pressed', i !== undefined);
     b.style.cssText = i !== undefined ? colorVars(i) : '';
   }
-  document.getElementById('legend').innerHTML = selected.size
-    ? [...selected.values()].map(i => `<span class="dot" style="${colorVars(i)}"></span>`).join('')
-    : '배역';
   document.getElementById('clear').hidden = !selected.size;
 }
 
@@ -181,7 +181,7 @@ function search(q) {
   for (const el of document.querySelectorAll('#script [data-html]')) el.innerHTML = el.dataset.html;
   marks = []; cur = -1;
   const hits = document.getElementById('hits');
-  if (!q) { hits.textContent = ''; return; }
+  if (!q) { hits.textContent = ''; document.getElementById('prev').hidden = document.getElementById('next').hidden = true; return; }
   const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
   for (const el of document.querySelectorAll('#script [data-html]')) {
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -198,6 +198,7 @@ function search(q) {
     }
   }
   hits.textContent = marks.length ? `${marks.length}` : '없음';
+  document.getElementById('prev').hidden = document.getElementById('next').hidden = !marks.length;
   next(1);
 }
 function next(step) {
@@ -211,6 +212,8 @@ function next(step) {
 const q = document.getElementById('q');
 let timer;
 q.oninput = () => { clearTimeout(timer); timer = setTimeout(() => search(q.value.trim()), 200); };
+document.getElementById('prev').onclick = () => next(-1);
+document.getElementById('next').onclick = () => next(1);
 q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); next(e.shiftKey ? -1 : 1); } };
 
 try {
