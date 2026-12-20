@@ -1,8 +1,30 @@
 # Friends Seoul 2027 대본
 
-대본 PDF를 PDF.js로 띄우고 Hypothesis로 주석을 단다.
+사이트: https://sojeonglim.github.io/friends-seoul-2027/
 
-- 사이트: https://sojeonglim.github.io/friends-seoul-2027/
-- 주석은 Hypothesis 비공개 그룹에 작성할 것 (사이드바 상단에서 그룹 선택).
-- `script.pdf`를 교체하면 기존 주석 위치가 어긋날 수 있다.
-- `pdfjs/`: PDF.js v4.10.38 prebuilt viewer (`web/viewer.html`에 Hypothesis 스크립트 추가).
+배역 버튼을 누르면 그 배역의 대사가 강조된다. 여러 배역을 함께 고를 수 있다.
+
+## 대본 고치기
+
+대본은 `script.txt` 하나다. GitHub 웹에서 이 파일을 고치고 커밋하면 1분쯤 뒤 사이트에 반영된다.
+
+한 줄에 하나씩, 줄 맨 앞 모양으로 종류가 정해진다.
+
+| 줄 모양 | 뜻 |
+|---|---|
+| `Ross: 대사 (지문)` | 대사. 대사 안의 `( )`는 기울임으로 보인다 |
+| `Ross and Rachel: 대사` | 함께 하는 대사. 둘 중 하나를 고르면 강조 |
+| `All: 대사` | 전원 대사. 누구를 골라도 강조 |
+| `## 2막` | 막 제목 |
+| `[Scene: Barry's office]` | 장면 |
+| `(Ross has entered.)` | 줄 전체가 지문 |
+| `# Friends`, `> 연출: …` | 표지 |
+
+- 배역 이름은 철자를 똑같이 써야 같은 배역으로 묶인다 (`Joey`, `joey`는 다른 배역).
+- 대사 하나는 한 줄에 쓴다. 줄을 나누면 다음 줄은 형식에 맞지 않는다.
+
+## 파일
+
+- `script.txt`: 대본. 원본은 `[최종본] Friends Script.hwp`에서 추출.
+- `index.html`, `parse.js`: 뷰어.
+- `tests/parse.test.mjs`: 형식 검사. `node --test tests/parse.test.mjs`
