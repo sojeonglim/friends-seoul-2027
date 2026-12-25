@@ -1,0 +1,216 @@
+[
+ {
+  "id": "nhyAkvx-EfGyWNMW70O_AA",
+  "type": "vocab",
+  "typeLabel": "단어",
+  "quote": "murky",
+  "line": "Phoebe: Fine! Be murky!",
+  "head": "murky",
+  "word": "murky",
+  "pos": "형용사",
+  "meaning": "(물·공기가) 탁한, 흐린 / (상황이) 불분명한, 수상쩍은",
+  "dict": "\"Cloudy, indistinct, obscure.\" (*murky*)",
+  "para": "Fine! Keep your dirty aura, then!",
+  "syn": "cloudy, muddy, gloomy",
+  "ant": "clear, bright, transparent",
+  "audio": [
+   {
+    "say": "murky",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/f6/En-us-murky.ogg/En-us-murky.ogg.mp3"
+   }
+  ],
+  "image": "https://static01.nyt.com/images/2024/08/21/multimedia/21a2_insider-02-pzwl/21a2_insider-02-pzwl-articleLarge.jpg?quality=75&auto=avif&disable=upscale",
+  "credit": ""
+ },
+ {
+  "id": "rTIN1vx-EfGVosuuShjzXQ",
+  "type": "vocab",
+  "typeLabel": "단어",
+  "quote": "mortified",
+  "line": "Ross: (mortified) Hi.",
+  "head": "mortified",
+  "word": "mortified",
+  "pos": "형용사",
+  "meaning": "몹시 창피한, 굴욕스러운",
+  "dict": "\"Acutely embarrassed.\" (*mortified*)",
+  "para": "(deeply embarrassed) Hi.",
+  "syn": "humiliated, ashamed, embarrassed",
+  "ant": "proud, confident, unashamed",
+  "audio": [],
+  "image": null,
+  "credit": ""
+ },
+ {
+  "id": "oIehBgBpEfKrt5dJm5bsfQ",
+  "type": "vocab",
+  "typeLabel": "단어",
+  "quote": "upbeat",
+  "line": "Chandler: And yet you're surprisingly upbeat.",
+  "head": "upbeat",
+  "word": "upbeat",
+  "pos": "형용사",
+  "meaning": "낙관적인, 명랑한, 들뜬",
+  "dict": "\"Having a positive, lively, or perky tone, attitude, etc.\" (*upbeat*)",
+  "para": "And yet you seem really cheerful.",
+  "syn": "cheerful, positive, optimistic",
+  "ant": "gloomy, down, pessimistic",
+  "audio": [
+   {
+    "say": "upbeat",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/19/En-us-upbeat.ogg/En-us-upbeat.ogg.mp3"
+   }
+  ],
+  "image": null,
+  "credit": ""
+ },
+ {
+  "id": "ns-WAgBpEfK_Vod6AncNuw",
+  "type": "vocab",
+  "typeLabel": "단어",
+  "quote": "sophisticated",
+  "line": "Ross: (laugh) Of course it was a line! I assume we're looking for an answer more sophisticated than 'to get you into bed'.",
+  "head": "sophisticated",
+  "word": "sophisticated",
+  "pos": "형용사",
+  "meaning": "세련된, 수준 높은, 정교한",
+  "dict": "\"Having obtained worldly experience, and lacking naiveté; cosmopolitan.\" / \"Elegant, refined.\" (*sophisticated*)",
+  "para": "I guess we're looking for a smarter answer than 'to get you into bed'.",
+  "syn": "refined, clever, complex, subtle",
+  "ant": "simple, crude, naive",
+  "audio": [],
+  "image": null,
+  "credit": ""
+ },
+ {
+  "id": "fVt3EPyCEfGyuNOzxDDG6w",
+  "type": "phrasal-verb",
+  "typeLabel": "구동사",
+  "quote": "freaked out",
+  "line": "Rachel: Oh God... well, it started about a half hour before the wedding. I was in the room where we were keeping all the presents, and I was looking at this gravy boat. This really gorgeous Limoges gravy boat. When all of a sudden.. I realized that I was more turned on by this gravy boat than by Barry! And then I got really freaked out, and that's when it hit me: how much Barry looks like Mr. Potato Head. Y'know, I mean, I always knew looked familiar, but... Anyway, I just had to get out of there, and I started wondering 'Why am I doing this, and who am I doing this for?'. (to Monica) So anyway I just didn't know where to go, and I know that you and I have kinda drifted apart, but you're the only person I knew who lived here in the city.",
+  "head": "freak out",
+  "word": "freak out",
+  "pos": "구동사",
+  "meaning": "기겁하다, 몹시 당황하다",
+  "dict": "\"To be upset or nervous; to be scared or unnerved.\" (*freak out*)",
+  "para": "I got really scared and upset",
+  "syn": "panic, lose it, flip out",
+  "ant": "calm down, keep cool",
+  "audio": [
+   {
+    "say": "freak",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/69/LL-Q1860_%28eng%29-Vealhurl-freak.wav/LL-Q1860_%28eng%29-Vealhurl-freak.wav.mp3"
+   }
+  ],
+  "image": null,
+  "credit": ""
+ },
+ {
+  "id": "gzOUxPyCEfGDaNeuuM8G6w",
+  "type": "idiom",
+  "typeLabel": "숙어",
+  "quote": "on a roll",
+  "line": "Joey: Listen, while you're on a roll, if you feel like you gotta make like a Western omelet or something～(drink coffee) although actually I don't like to drink coffee.",
+  "head": "on a roll",
+  "word": "on a roll",
+  "pos": "숙어",
+  "meaning": "잘 풀리는 중인, 기세를 탄",
+  "dict": "\"Having a streak of good luck or good progress or success.\" (*on a roll*)",
+  "para": "while things are going so well for you",
+  "syn": "on a winning streak, on fire",
+  "ant": "in a slump",
+  "audio": [
+   {
+    "say": "roll",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/ff/En-us-roll.ogg/En-us-roll.ogg.mp3"
+   }
+  ],
+  "image": null,
+  "credit": ""
+ },
+ {
+  "id": "59VViPyDEfGTj5ckxvRWyQ",
+  "type": "action",
+  "typeLabel": "행동 묘사",
+  "quote": "gestures his consent",
+  "line": "(Ross gestures his consent.)",
+  "head": "gesture one's consent",
+  "word": "gesture one's consent",
+  "pos": "행동 묘사",
+  "meaning": "몸짓으로 동의를 표하다 (고개를 끄덕이거나 손짓으로 '좋아, 말해 봐')",
+  "dict": "\"To express something by a gesture or gestures.\" (*gesture*)",
+  "para": "Ross nods to say 'go ahead'.",
+  "syn": "nod, motion (yes)",
+  "ant": "shake one's head",
+  "audio": [
+   {
+    "say": "gesture",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c5/En-us-gesture.ogg/En-us-gesture.ogg.mp3"
+   }
+  ],
+  "image": null,
+  "credit": ""
+ },
+ {
+  "id": "62UxMvyDEfGLev-RtXdb2A",
+  "type": "action",
+  "typeLabel": "행동 묘사",
+  "quote": "grins",
+  "line": "Phoebe: (grins and walks to the kitchen and says to Chandler and Joey.) I helped!",
+  "head": "grin",
+  "word": "grin",
+  "pos": "행동 묘사",
+  "meaning": "(이를 드러내며) 씩 웃다",
+  "dict": "\"To smile, parting the lips so as to show the teeth.\" (*grin*)",
+  "para": "smiles widely",
+  "syn": "beam, smile broadly",
+  "ant": "frown, scowl",
+  "audio": [
+   {
+    "say": "grin",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/f2/En-us-grin.ogg/En-us-grin.ogg.mp3"
+   }
+  ],
+  "image": null,
+  "credit": ""
+ },
+ {
+  "id": "DmvoWvx7EfGwREd_WQgQ8Q",
+  "type": "culture",
+  "typeLabel": "문화",
+  "quote": "Mr. Potato Head",
+  "line": "Rachel: Oh God... well, it started about a half hour before the wedding. I was in the room where we were keeping all the presents, and I was looking at this gravy boat. This really gorgeous Limoges gravy boat. When all of a sudden.. I realized that I was more turned on by this gravy boat than by Barry! And then I got really freaked out, and that's when it hit me: how much Barry looks like Mr. Potato Head. Y'know, I mean, I always knew looked familiar, but... Anyway, I just had to get out of there, and I started wondering 'Why am I doing this, and who am I doing this for?'. (to Monica) So anyway I just didn't know where to go, and I know that you and I have kinda drifted apart, but you're the only person I knew who lived here in the city.",
+  "head": "Mr. Potato Head (미스터 포테이토 헤드)",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Mr_Potato_Head_at_Hasbro_Pawtucket_headquarters.jpg/500px-Mr_Potato_Head_at_Hasbro_Pawtucket_headquarters.jpg",
+  "credit": "Kenneth C. Zirkel, CC BY 4.0, Wikimedia Commons",
+  "meaning": "1952년부터 Hasbro가 만든 미국의 국민 장난감. 감자 모양 몸통에 눈, 코, 입, 귀, 모자, 콧수염 같은 플라스틱 부품을 꽂아 얼굴을 꾸민다. 1995년 영화 *토이 스토리*에도 나온다.",
+  "word": "Mr. Potato Head",
+  "audio": [
+   {
+    "say": "potato",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/77/En-us-potato.ogg/En-us-potato.ogg.mp3"
+   }
+  ]
+ },
+ {
+  "id": "w6d2yvx8EfGrAWvYuHhVDw",
+  "type": "culture",
+  "typeLabel": "문화",
+  "quote": "Rocky Road",
+  "line": "Joey: What are you talking about? 'One woman'? That's like saying there's only one flavor of ice cream for you. Lemme tell you something, Ross. There's lots of flavors out there. There's Rocky Road, and Cookie Dough, and Bing! Cherry Vanilla. You could get 'em with Jimmies, or nuts, or whipped cream! This is the best thing that ever happened to you! You got married, you were, like, what, eight? Welcome back to the world! Grab a spoon!",
+  "head": "Rocky Road (록키 로드)",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/Rockyroadicecream.jpg/500px-Rockyroadicecream.jpg",
+  "credit": "stu_spivack, CC BY-SA 2.0, Wikimedia Commons",
+  "meaning": "초콜릿 아이스크림에 마시멜로와 견과류를 섞은 미국의 대표 아이스크림 맛.",
+  "word": "Rocky Road",
+  "audio": [
+   {
+    "say": "rocky",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/99/En-us-rocky.ogg/En-us-rocky.ogg.mp3"
+   },
+   {
+    "say": "road",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/6e/En-us-road.ogg/En-us-road.ogg.mp3"
+   }
+  ]
+ }
+]
