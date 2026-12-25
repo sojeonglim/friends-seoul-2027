@@ -8,14 +8,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <style>
-  /* 레이아웃: 고정 크기 문제 카드 + 그 아래 고정 크기 답 패널(탭 전환, 가림막). 어떤 상태에서도 요소 위치가 바뀌지 않는다. */
+  /* 레이아웃: 높이 고정 문제 카드 + 높이 고정 답 패널(탭 3개, 가림막). 상태가 바뀌어도 요소 위치는 그대로. */
   :root {
     --bg: #f6f5f1; --fg: #1d1d1b; --muted: #6a6862; --line: #e3e0d8;
     --card: #ffffff; --accent: #c2410c; --accent-soft: #fdeee4; --cover: #efece4;
     --display: "Bricolage Grotesque", "Arial Rounded MT Bold", system-ui, sans-serif;
     --body: "IBM Plex Sans KR", -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-    --q-h: 240px;   /* 문제 카드 높이 */
-    --a-h: 250px;   /* 답 패널 내용 높이 */
+    --q-h: 176px;   /* 문제 카드 높이 */
+    --a-h: 176px;   /* 답 패널 내용 높이: 390px 폭에서 가장 긴 뜻 카드에 맞춤. 더 좁으면 패널 안에서 스크롤 */
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
@@ -47,47 +47,34 @@
   .progress { flex: 1; height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
   .progress i { display: block; height: 100%; background: var(--accent); transition: width .2s; }
 
-  /* 문제 카드: 높이 고정. 단어 영역과 대사 영역도 각각 높이 고정 */
-  .q { position: relative; height: var(--q-h); background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-    padding: 22px 20px 16px; display: grid; grid-template-rows: 1fr auto; gap: 12px; }
-  .q .word { margin: 0; padding-right: 56px; align-self: center; font: 800 clamp(30px, 8.5vw, 48px)/1.05 var(--display);
-    letter-spacing: -0.02em; overflow-wrap: anywhere; }
-  .speak { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%;
-    border: 1px solid var(--line); background: var(--bg); display: grid; place-items: center; }
-  .speak svg { width: 20px; height: 20px; }
-  .speak:disabled { opacity: .35; cursor: default; }
-  .speak .say { position: absolute; top: 100%; right: 0; margin-top: 2px; font-size: 11px; color: var(--muted); white-space: nowrap; }
-  .lineBox { display: grid; grid-template-columns: 1fr auto; align-items: start; gap: 8px; }
-  .line { position: relative; margin: 0; height: 4.8em; overflow-y: auto; font-size: 15px; line-height: 1.6; color: var(--muted);
-    border-left: 3px solid var(--line); padding-left: 10px; }
+  /* 문제 카드: 단어와 음성 버튼 한 줄, 아래에 표현이 든 문장 */
+  .q { height: var(--q-h); background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 18px 20px; display: grid; grid-template-rows: auto 1fr; gap: 12px; }
+  .head { display: flex; align-items: center; gap: 12px; min-height: 52px; }
+  .q .word { margin: 0; min-width: 0; font: 800 clamp(28px, 8vw, 44px)/1.05 var(--display); letter-spacing: -0.02em; overflow-wrap: anywhere; }
+  .speak { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); display: grid; place-items: center; }
+  .speak svg { width: 19px; height: 19px; }
+  .line { margin: 0; overflow-y: auto; font-size: 15px; line-height: 1.6; color: var(--muted); border-left: 3px solid var(--line); padding-left: 10px; }
   .line mark { background: var(--accent-soft); color: var(--fg); padding: 0 2px; border-radius: 3px; }
-  .line.off { visibility: hidden; }
-  .lineToggle { border: 0; background: none; color: var(--muted); font-size: 13px; text-decoration: underline; padding: 0; white-space: nowrap; width: 6.5em; text-align: right; }
 
-  /* 답 패널: 탭 + 높이 고정 내용 + 가림막 */
+  /* 답 패널: 탭 3개 + 높이 고정 내용 + 가림막. 고른 탭을 한 번 더 누르면 가린다 */
   .a { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
-  .tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); }
-  .tab { border: 0; background: none; padding: 12px 8px; font-weight: 600; font-size: 15px; color: var(--muted); border-bottom: 3px solid transparent; }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); }
+  .tab { border: 0; background: none; padding: 11px 6px; font-weight: 600; font-size: 15px; color: var(--muted); border-bottom: 3px solid transparent; }
   .tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+  .tab:disabled { opacity: .35; cursor: default; }
   .panel { position: relative; height: var(--a-h); }
-  .content { height: 100%; overflow-y: auto; padding: 18px 20px; }
-  .content dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 8px 14px; }
-  .content dt { font-size: 13px; color: var(--muted); padding-top: 3px; }
-  .content dd { margin: 0; min-width: 0; }
-  .content .main { font-size: 19px; font-weight: 600; }
+  .content { height: 100%; overflow-y: auto; padding: 14px 18px; }
+  .content dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 12px; }
+  .content dt { font-size: 12px; color: var(--muted); padding-top: 3px; }
+  .content dd { margin: 0; min-width: 0; font-size: 15px; line-height: 1.5; }
+  .content .main { font-size: 18px; font-weight: 600; line-height: 1.4; margin: 0; }
   .content .dict { font-size: 14px; color: var(--muted); font-style: italic; }
-  .content .empty { color: var(--muted); }
-  .cover { position: absolute; inset: 0; width: 100%; border: 0; background: var(--cover);
-    display: grid; place-items: center; gap: 4px; align-content: center; color: var(--muted); }
-  .cover b { font-size: 17px; color: var(--fg); }
-  .cover span { font-size: 13px; }
-  .hide { position: absolute; right: 12px; bottom: 10px; border: 1px solid var(--line); background: var(--card);
-    border-radius: 8px; padding: 2px 10px; font-size: 13px; color: var(--muted); }
+  .cover { position: absolute; inset: 0; width: 100%; border: 0; background: var(--cover); color: var(--fg); font-size: 16px; font-weight: 600; }
 
   .nav { display: flex; justify-content: space-between; gap: 10px; }
   .nav button { border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 8px 16px; }
   .nav button:disabled { opacity: .4; cursor: default; }
-  .hint { margin: 0; font-size: 13px; color: var(--muted); text-align: center; }
   @media (prefers-reduced-motion: reduce) { .progress i { transition: none; } }
 </style>
 </head>
@@ -106,26 +93,24 @@
   </div>
 
   <section class="q" aria-label="문제">
-    <h2 class="word" id="word">불러오는 중…</h2>
-    <button class="speak" id="speak" aria-label="발음 듣기" disabled>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
-      <span class="say" id="say"></span>
-    </button>
-    <div class="lineBox">
-      <p class="line" id="line"></p>
-      <button class="lineToggle" id="lineToggle" aria-controls="line">대사 숨기기</button>
+    <div class="head">
+      <h2 class="word" id="word">불러오는 중…</h2>
+      <button class="speak" id="speak" aria-label="발음 듣기" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+      </button>
     </div>
+    <p class="line" id="line"></p>
   </section>
 
   <section class="a" aria-label="답">
     <div class="tabs" role="tablist">
-      <button class="tab" role="tab" id="tab-meaning" aria-selected="true" aria-controls="panel">뜻</button>
-      <button class="tab" role="tab" id="tab-syn" aria-selected="false" aria-controls="panel">유의어·반의어</button>
+      <button class="tab" role="tab" id="tab-meaning" data-tab="meaning" aria-controls="panel">뜻</button>
+      <button class="tab" role="tab" id="tab-syn" data-tab="syn" aria-controls="panel">유의어</button>
+      <button class="tab" role="tab" id="tab-ant" data-tab="ant" aria-controls="panel">반의어</button>
     </div>
     <div class="panel" id="panel" role="tabpanel">
       <div class="content" id="content"></div>
-      <button class="cover" id="cover"><b>눌러서 보기</b><span>스페이스</span></button>
-      <button class="hide" id="hide" hidden>가리기</button>
+      <button class="cover" id="cover">눌러서 보기</button>
     </div>
   </section>
 
@@ -133,25 +118,24 @@
     <button id="prev">← 이전</button>
     <button id="next">다음 →</button>
   </div>
-  <p class="hint">스페이스: 보기/가리기 · 1, 2: 탭 전환 · ← →: 이전/다음</p>
 </div>
 
 <script>
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>');
 const KINDS = ['전체', '단어', '숙어', '구동사', '문법', '행동 묘사'];
+const TABS = ['meaning', 'syn', 'ant'];
 const $ = id => document.getElementById(id);
 
 let all = [], deck = [], pos = 0;
-let tab = 'meaning';                       // 지금 보는 탭
-let open = { meaning: false, syn: false }; // 탭별 가림막 열림 여부
-let lineOn = true;                         // 대사 표시 여부 (카드를 넘겨도 유지)
+let tab = 'meaning';                              // 지금 보는 탭
+let open = { meaning: false, syn: false, ant: false };  // 탭별 열림 여부
 const player = new Audio();
 
 function lineHtml(c) {
-  const i = c.line.indexOf(c.quote);
-  if (i < 0) return esc(c.line);
-  return esc(c.line.slice(0, i)) + `<mark>${esc(c.quote)}</mark>` + esc(c.line.slice(i + c.quote.length));
+  const s = c.sentence || c.line, i = s.indexOf(c.quote);
+  if (i < 0) return esc(s);
+  return esc(s.slice(0, i)) + `<mark>${esc(c.quote)}</mark>` + esc(s.slice(i + c.quote.length));
 }
 
 function contentHtml(c) {
@@ -160,20 +144,19 @@ function contentHtml(c) {
       ${c.dict ? `<dt>사전</dt><dd class="dict">${md(c.dict)}</dd>` : ''}
       ${c.para ? `<dt>바꿔 말하면</dt><dd>${md(c.para)}</dd>` : ''}
     </dl>`;
-  if (!c.syn && !c.ant) return '<p class="empty">이 카드에는 유의어·반의어가 없습니다.</p>';
-  return `<dl>
-      ${c.syn ? `<dt>유의어</dt><dd class="main">${md(c.syn)}</dd>` : ''}
-      ${c.ant ? `<dt>반의어</dt><dd class="main">${md(c.ant)}</dd>` : ''}
-    </dl>`;
+  return `<p class="main">${md(tab === 'syn' ? c.syn : c.ant)}</p>`;
 }
 
 function renderPanel() {
   const c = deck[pos]; if (!c) return;
-  for (const t of ['meaning', 'syn']) $('tab-' + t).setAttribute('aria-selected', t === tab);
+  const has = { meaning: true, syn: !!c.syn, ant: !!c.ant };
+  for (const t of TABS) {
+    $('tab-' + t).setAttribute('aria-selected', t === tab);
+    $('tab-' + t).disabled = !has[t];
+  }
   $('content').innerHTML = contentHtml(c);
   $('content').scrollTop = 0;
   $('cover').hidden = open[tab];
-  $('hide').hidden = !open[tab];
 }
 
 function render() {
@@ -184,42 +167,33 @@ function render() {
   const c = deck[pos];
   if (!c) { $('word').textContent = '카드가 없습니다'; $('line').textContent = ''; $('content').innerHTML = ''; return; }
   $('word').textContent = c.word;
-  const a = c.audio && c.audio.length ? c.audio : [];
-  $('speak').disabled = !a.length;
-  $('speak').setAttribute('aria-label', a.length ? `${a.map(x => x.say).join(', ')} 발음 듣기` : '발음 음성 없음');
-  // 녹음이 단어 전체가 아니면(예: freak out → freak) 무엇을 읽는지 아이콘 아래에 표시
-  const said = a.map(x => x.say).join(' ');
-  $('say').textContent = !a.length ? '음성 없음' : (said === c.word.toLowerCase() ? '' : a.map(x => x.say).join(' · '));
+  $('speak').hidden = !(c.audio && c.audio.length);
   $('line').innerHTML = lineHtml(c);
-  // 긴 대사는 강조한 부분이 보이도록 그 줄까지 스크롤
-  const mk = $('line').querySelector('mark');
-  $('line').scrollTop = mk ? Math.max(0, mk.offsetTop - $('line').clientHeight / 3) : 0;
-  $('line').classList.toggle('off', !lineOn);
-  $('lineToggle').textContent = lineOn ? '대사 숨기기' : '대사 보기';
+  $('line').scrollTop = 0;
   renderPanel();
 }
 
-// 녹음이 여러 개면(예: rocky, road) 이어서 재생
 $('speak').onclick = () => {
-  const a = (deck[pos] && deck[pos].audio) || []; let i = 0;
-  const play = () => { if (i >= a.length) return; player.src = a[i++].url; player.play().catch(() => {}); };
-  player.onended = play; play();
+  const a = deck[pos] && deck[pos].audio; if (!a || !a.length) return;
+  player.src = a[0].url; player.play().catch(() => {});
 };
-$('lineToggle').onclick = () => { lineOn = !lineOn; render(); };
-$('tab-meaning').onclick = () => { tab = 'meaning'; renderPanel(); };
-$('tab-syn').onclick = () => { tab = 'syn'; renderPanel(); };
-$('cover').onclick = () => { open[tab] = true; renderPanel(); };
-$('hide').onclick = () => { open[tab] = false; renderPanel(); };
 
-function go(d) {
-  const n = pos + d; if (n < 0 || n >= deck.length) return;
-  pos = n; tab = 'meaning'; open = { meaning: false, syn: false }; render();
+// 다른 탭을 누르면 그 탭으로, 지금 탭을 한 번 더 누르면 열기/가리기
+function pressTab(t) {
+  if ($('tab-' + t).disabled) return;
+  if (t === tab) open[t] = !open[t]; else tab = t;
+  renderPanel();
 }
+for (const t of TABS) $('tab-' + t).onclick = () => pressTab(t);
+$('cover').onclick = () => { open[tab] = true; renderPanel(); };
+
+function reset() { tab = 'meaning'; open = { meaning: false, syn: false, ant: false }; }
+function go(d) { const n = pos + d; if (n < 0 || n >= deck.length) return; pos = n; reset(); render(); }
 $('prev').onclick = () => go(-1);
 $('next').onclick = () => go(1);
 
 function setKind(k) {
-  deck = all.filter(c => k === '전체' || c.typeLabel === k); pos = 0; tab = 'meaning'; open = { meaning: false, syn: false };
+  deck = all.filter(c => k === '전체' || c.typeLabel === k); pos = 0; reset();
   document.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.kind === k));
   render();
 }
@@ -229,8 +203,6 @@ document.addEventListener('keydown', e => {
   if (t && t.closest('input, textarea')) return;
   if (e.key === 'ArrowRight') go(1);
   else if (e.key === 'ArrowLeft') go(-1);
-  else if (e.key === '1') { tab = 'meaning'; renderPanel(); }
-  else if (e.key === '2') { tab = 'syn'; renderPanel(); }
   else if (e.key === ' ') { e.preventDefault(); open[tab] = !open[tab]; renderPanel(); }
 });
 

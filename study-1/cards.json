@@ -20,7 +20,8 @@
    }
   ],
   "image": "https://static01.nyt.com/images/2024/08/21/multimedia/21a2_insider-02-pzwl/21a2_insider-02-pzwl-articleLarge.jpg?quality=75&auto=avif&disable=upscale",
-  "credit": ""
+  "credit": "",
+  "sentence": "Be murky!"
  },
  {
   "id": "rTIN1vx-EfGVosuuShjzXQ",
@@ -38,7 +39,8 @@
   "ant": "proud, confident, unashamed",
   "audio": [],
   "image": null,
-  "credit": ""
+  "credit": "",
+  "sentence": "Ross: (mortified) Hi."
  },
  {
   "id": "oIehBgBpEfKrt5dJm5bsfQ",
@@ -61,7 +63,8 @@
    }
   ],
   "image": null,
-  "credit": ""
+  "credit": "",
+  "sentence": "And yet you're surprisingly upbeat."
  },
  {
   "id": "ns-WAgBpEfK_Vod6AncNuw",
@@ -79,7 +82,8 @@
   "ant": "simple, crude, naive",
   "audio": [],
   "image": null,
-  "credit": ""
+  "credit": "",
+  "sentence": "I assume we're looking for an answer more sophisticated than 'to get you into bed'."
  },
  {
   "id": "fVt3EPyCEfGyuNOzxDDG6w",
@@ -95,14 +99,10 @@
   "para": "I got really scared and upset",
   "syn": "panic, lose it, flip out",
   "ant": "calm down, keep cool",
-  "audio": [
-   {
-    "say": "freak",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/69/LL-Q1860_%28eng%29-Vealhurl-freak.wav/LL-Q1860_%28eng%29-Vealhurl-freak.wav.mp3"
-   }
-  ],
+  "audio": [],
   "image": null,
-  "credit": ""
+  "credit": "",
+  "sentence": "And then I got really freaked out, and that's when it hit me: how much Barry looks like Mr. Potato Head."
  },
  {
   "id": "gzOUxPyCEfGDaNeuuM8G6w",
@@ -118,14 +118,10 @@
   "para": "while things are going so well for you",
   "syn": "on a winning streak, on fire",
   "ant": "in a slump",
-  "audio": [
-   {
-    "say": "roll",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/ff/En-us-roll.ogg/En-us-roll.ogg.mp3"
-   }
-  ],
+  "audio": [],
   "image": null,
-  "credit": ""
+  "credit": "",
+  "sentence": "Listen, while you're on a roll, if you feel like you gotta make like a Western omelet or something…"
  },
  {
   "id": "59VViPyDEfGTj5ckxvRWyQ",
@@ -141,14 +137,10 @@
   "para": "Ross nods to say 'go ahead'.",
   "syn": "nod, motion (yes)",
   "ant": "shake one's head",
-  "audio": [
-   {
-    "say": "gesture",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c5/En-us-gesture.ogg/En-us-gesture.ogg.mp3"
-   }
-  ],
+  "audio": [],
   "image": null,
-  "credit": ""
+  "credit": "",
+  "sentence": "(Ross gestures his consent.)"
  },
  {
   "id": "62UxMvyDEfGLev-RtXdb2A",
@@ -171,7 +163,8 @@
    }
   ],
   "image": null,
-  "credit": ""
+  "credit": "",
+  "sentence": "(grins and walks to the kitchen and says to Chandler and Joey.) I helped!"
  },
  {
   "id": "DmvoWvx7EfGwREd_WQgQ8Q",
