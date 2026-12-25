@@ -177,12 +177,9 @@
   "credit": "Kenneth C. Zirkel, CC BY 4.0, Wikimedia Commons",
   "meaning": "1952년부터 Hasbro가 만든 미국의 국민 장난감. 감자 모양 몸통에 눈, 코, 입, 귀, 모자, 콧수염 같은 플라스틱 부품을 꽂아 얼굴을 꾸민다. 1995년 영화 *토이 스토리*에도 나온다.",
   "word": "Mr. Potato Head",
-  "audio": [
-   {
-    "say": "potato",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/77/En-us-potato.ogg/En-us-potato.ogg.mp3"
-   }
-  ]
+  "audio": [],
+  "sentence": "…that's when it hit me: how much Barry looks like Mr. Potato Head.",
+  "ko": "미스터 포테이토 헤드"
  },
  {
   "id": "w6d2yvx8EfGrAWvYuHhVDw",
@@ -195,15 +192,8 @@
   "credit": "stu_spivack, CC BY-SA 2.0, Wikimedia Commons",
   "meaning": "초콜릿 아이스크림에 마시멜로와 견과류를 섞은 미국의 대표 아이스크림 맛.",
   "word": "Rocky Road",
-  "audio": [
-   {
-    "say": "rocky",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/99/En-us-rocky.ogg/En-us-rocky.ogg.mp3"
-   },
-   {
-    "say": "road",
-    "url": "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/6e/En-us-road.ogg/En-us-road.ogg.mp3"
-   }
-  ]
+  "audio": [],
+  "sentence": "There's Rocky Road, and Cookie Dough, and Bing! Cherry Vanilla.",
+  "ko": "록키 로드"
  }
 ]

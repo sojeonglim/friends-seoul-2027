@@ -32,7 +32,7 @@
     padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
   button { font: inherit; color: inherit; cursor: pointer; }
   button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .wrap { max-width: 640px; margin: 0 auto; padding-block: 20px 48px; display: grid; gap: 14px; }
+  .wrap { max-width: 640px; margin: 0 auto; padding-block: 20px 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 
   header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
   h1 { font: 800 24px/1.1 var(--display); margin: 0; letter-spacing: -0.01em; }
@@ -47,7 +47,7 @@
   .progress i { display: block; height: 100%; background: var(--accent); transition: width .2s; }
 
   /* 문제 카드: 단어와 음성 버튼 한 줄, 아래에 표현이 든 문장 */
-  .q { height: var(--q-h); background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  .q { min-width: 0; min-height: var(--q-h); background: var(--card); border: 1px solid var(--line); border-radius: 16px;
     padding: 18px 20px; display: grid; grid-template-rows: auto 1fr; gap: 12px; }
   .head { display: flex; align-items: center; gap: 12px; min-height: 52px; }
   .q .word { margin: 0; min-width: 0; font: 800 clamp(28px, 8vw, 44px)/1.05 var(--display); letter-spacing: -0.02em; overflow-wrap: anywhere; }
@@ -55,6 +55,11 @@
   .speak svg { width: 19px; height: 19px; }
   .line { margin: 0; overflow-y: auto; font-size: 15px; line-height: 1.6; color: var(--muted); border-left: 3px solid var(--line); padding-left: 10px; }
   .line mark { background: var(--accent-soft); color: var(--fg); padding: 0 2px; border-radius: 3px; }
+  .line .blank { display: inline-block; min-width: 5em; border-bottom: 2px solid var(--muted); }
+  /* 문화 카드: 단어 대신 사진 */
+  .photo { margin: 0; display: grid; gap: 4px; }
+  .photo img { display: block; width: 100%; height: 200px; object-fit: contain; background: var(--bg); border-radius: 10px; }
+  .photo figcaption { font-size: 11px; color: var(--muted); }
 
   /* 답 카드: 뜻·유의어·반의어 세 줄. 각 줄의 글자는 가려져 있고 누를 때마다 보이기/가리기 */
   .a { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
@@ -67,6 +72,8 @@
   /* 한 줄일 때는 세 줄 모두 같은 높이. 글이 길면 줄바꿈하고 그만큼 높아진다 */
   .row[aria-pressed="false"] .val { color: transparent; background: var(--cover); }
   .row[aria-pressed="false"] .val::selection { color: transparent; }
+  /* 문화 카드의 설명 줄은 문장이 길어서 보통 굵기로 */
+  .a.culture #val-syn { font-size: 15px; font-weight: 400; line-height: 1.6; }
   .row:disabled { cursor: default; }
   .row:disabled .val { color: var(--muted); background: none; font-weight: 400; font-size: 15px; }
 
@@ -91,7 +98,8 @@
   </div>
 
   <section class="q" aria-label="문제">
-    <div class="head">
+    <figure class="photo" id="photo" hidden><img id="photoImg" alt="이 사진은 무엇일까요?"><figcaption id="photoCredit"></figcaption></figure>
+    <div class="head" id="head">
       <h2 class="word" id="word">불러오는 중…</h2>
       <button class="speak" id="speak" aria-label="발음 듣기" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
@@ -101,9 +109,9 @@
   </section>
 
   <section class="a" aria-label="답">
-    <button class="row" id="row-meaning" aria-pressed="false"><span class="label">뜻</span><span class="val" id="val-meaning"></span></button>
-    <button class="row" id="row-syn" aria-pressed="false"><span class="label">유의어</span><span class="val" id="val-syn"></span></button>
-    <button class="row" id="row-ant" aria-pressed="false"><span class="label">반의어</span><span class="val" id="val-ant"></span></button>
+    <button class="row" id="row-meaning" aria-pressed="false"><span class="label" id="lab-meaning">뜻</span><span class="val" id="val-meaning"></span></button>
+    <button class="row" id="row-syn" aria-pressed="false"><span class="label" id="lab-syn">유의어</span><span class="val" id="val-syn"></span></button>
+    <button class="row" id="row-ant" aria-pressed="false"><span class="label" id="lab-ant">반의어</span><span class="val" id="val-ant"></span></button>
   </section>
 
   <div class="nav">
@@ -115,7 +123,7 @@
 <script>
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*/g, '<i>$1</i>');
-const KINDS = ['전체', '단어', '숙어', '구동사', '문법', '행동 묘사'];
+const KINDS = ['전체', '단어', '숙어', '구동사', '문법', '행동 묘사', '문화'];
 const ROWS = ['meaning', 'syn', 'ant'];
 const $ = id => document.getElementById(id);
 
@@ -126,19 +134,26 @@ const player = new Audio();
 function lineHtml(c) {
   const s = c.sentence || c.line, i = s.indexOf(c.quote);
   if (i < 0) return esc(s);
-  return esc(s.slice(0, i)) + `<mark>${esc(c.quote)}</mark>` + esc(s.slice(i + c.quote.length));
+  const mid = c.type === 'culture' ? '<span class="blank" aria-label="빈칸"></span>' : `<mark>${esc(c.quote)}</mark>`;
+  return esc(s.slice(0, i)) + mid + esc(s.slice(i + c.quote.length));
 }
 
 function renderRows() {
   const c = deck[pos]; if (!c) return;
-  const val = { meaning: c.meaning, syn: c.syn, ant: c.ant };
+  const culture = c.type === 'culture';
+  const val = culture ? { meaning: c.word + (c.ko ? ` (${c.ko})` : ''), syn: c.meaning, ant: '' }
+                      : { meaning: c.meaning, syn: c.syn, ant: c.ant };
+  const lab = culture ? { meaning: '이름', syn: '설명' } : { meaning: '뜻', syn: '유의어', ant: '반의어' };
+  for (const r of ROWS) $('lab-' + r).textContent = lab[r] || '';
+  $('row-ant').hidden = culture;
+  document.querySelector('.a').classList.toggle('culture', culture);
   for (const r of ROWS) {
     const has = !!val[r];
     const b = $('row-' + r);
     b.disabled = !has;
     b.setAttribute('aria-pressed', has && open[r]);
     $('val-' + r).innerHTML = has ? md(val[r]) : '없음';
-    b.title = has && r !== 'meaning' ? val[r] : '';
+    b.title = '';
   }
 }
 
@@ -150,6 +165,9 @@ function render() {
   $('next').disabled = pos >= deck.length - 1;
   const c = deck[pos];
   if (!c) { $('word').textContent = '카드가 없습니다'; $('line').textContent = ''; return; }
+  const culture = c.type === 'culture';
+  $('photo').hidden = !culture; $('head').hidden = culture;
+  if (culture) { $('photoImg').src = c.image; $('photoCredit').textContent = '사진: ' + c.credit; }
   $('word').textContent = c.word;
   $('speak').hidden = !(c.audio && c.audio.length);
   $('line').innerHTML = lineHtml(c);
@@ -183,7 +201,7 @@ document.addEventListener('keydown', e => {
 });
 
 fetch('cards.json', { cache: 'no-cache' }).then(r => r.json()).then(data => {
-  all = data.filter(c => c.type !== 'culture');   // 이번 테스트에서는 문화 카드 제외
+  all = data;
   const kinds = KINDS.filter(k => k === '전체' || all.some(c => c.typeLabel === k));
   $('filters').innerHTML = kinds.map(k => `<button class="chip" data-kind="${esc(k)}" aria-pressed="false">${esc(k)}</button>`).join('');
   $('filters').onclick = e => { const b = e.target.closest('.chip'); if (b) setKind(b.dataset.kind); };
