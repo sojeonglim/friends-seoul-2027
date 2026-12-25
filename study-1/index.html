@@ -66,6 +66,8 @@
 
   .next-step { justify-self: start; border: 0; background: var(--accent); color: #fff; border-radius: 10px;
     padding: 10px 18px; font: 600 16px var(--body); cursor: pointer; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .next-step.alt { background: var(--card); color: var(--accent); border: 1.5px solid var(--accent); }
   .nav { display: flex; justify-content: space-between; gap: 10px; }
   .nav button { border: 1px solid var(--line); background: var(--card); color: var(--fg); border-radius: 10px;
     padding: 8px 16px; font: inherit; cursor: pointer; }
@@ -96,7 +98,7 @@
     <button id="prev">← 이전</button>
     <button id="next">다음 →</button>
   </div>
-  <p class="hint">스페이스: 정답 보기 · ← →: 이전/다음 카드</p>
+  <p class="hint">스페이스: 차례대로 열기 · ← →: 이전/다음 카드</p>
 </div>
 
 <script>
@@ -105,6 +107,7 @@ const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*(.+?)\*
 const KINDS = ['전체', '단어', '숙어', '구동사', '문법', '행동 묘사', '문화'];
 
 let all = [], deck = [], pos = 0, step = 0, kind = '전체';
+let showMeaning = false, showSyn = false;
 const player = new Audio();
 
 // 대사에서 주석 단 부분을 강조. 문화 카드는 문제 단계에서 가린다.
@@ -145,32 +148,43 @@ function render() {
     let html = `<div class="kind">${esc(c.typeLabel)}</div>
       <div><h2 class="word">${esc(c.word)}</h2>${c.pos && c.pos !== c.typeLabel ? `<div class="pos">${esc(c.pos)}</div>` : ''}</div>
       ${audioHtml(c)}<p class="line">${lineHtml(c, false)}</p>`;
-    if (step === 0) html += '<button class="next-step" id="step">뜻 보기</button>';
-    if (step >= 1) html += `<div class="reveal"><dl>
+    const hasSyn = !!(c.syn || c.ant);
+    const btns = [];
+    if (!showMeaning) btns.push('<button class="next-step" data-show="meaning">뜻 보기</button>');
+    if (hasSyn && !showSyn) btns.push('<button class="next-step alt" data-show="syn">유의어·반의어 보기</button>');
+    if (btns.length) html += `<div class="actions">${btns.join('')}</div>`;
+    if (showMeaning) html += `<div class="reveal"><dl>
         <dt>뜻</dt><dd class="meaning">${md(c.meaning)}</dd>
         ${c.dict ? `<dt>사전</dt><dd class="dict">${md(c.dict)}</dd>` : ''}
         ${c.para ? `<dt>바꿔 말하면</dt><dd>${md(c.para)}</dd>` : ''}
       </dl></div>`;
-    if (step === 1 && (c.syn || c.ant)) html += '<button class="next-step" id="step">유의어·반의어 보기</button>';
-    if (step >= 2) html += `<div class="reveal"><dl>
+    if (showSyn) html += `<div class="reveal"><dl>
         ${c.syn ? `<dt>유의어</dt><dd>${md(c.syn)}</dd>` : ''}
         ${c.ant ? `<dt>반의어</dt><dd>${md(c.ant)}</dd>` : ''}
       </dl></div>`;
     card.innerHTML = html;
   }
   const s = document.getElementById('step'); if (s) s.onclick = advance;
+  card.querySelectorAll('[data-show]').forEach(b => b.onclick = () => {
+    if (b.dataset.show === 'meaning') showMeaning = true; else showSyn = true; render();
+  });
   card.querySelectorAll('[data-audio]').forEach(b => b.onclick = () => {
     player.src = c.audio[+b.dataset.audio].url;
     player.play().catch(() => { b.textContent = '재생 실패'; });
   });
 }
 
-function maxStep(c) { return c.type === 'culture' ? 1 : (c.syn || c.ant ? 2 : 1); }
-function advance() { const c = deck[pos]; if (c && step < maxStep(c)) { step++; render(); } }
-function go(d) { const n = pos + d; if (n >= 0 && n < deck.length) { pos = n; step = 0; render(); } }
+// 스페이스: 문화는 정답 보기, 나머지는 뜻 → 유의어·반의어 순으로 연다
+function advance() {
+  const c = deck[pos]; if (!c) return;
+  if (c.type === 'culture') { if (step < 1) { step = 1; render(); } return; }
+  if (!showMeaning) showMeaning = true; else if (c.syn || c.ant) showSyn = true; else return;
+  render();
+}
+function go(d) { const n = pos + d; if (n >= 0 && n < deck.length) { pos = n; step = 0; showMeaning = showSyn = false; render(); } }
 
 function setKind(k) {
-  kind = k; deck = all.filter(c => k === '전체' || c.typeLabel === k); pos = 0; step = 0;
+  kind = k; deck = all.filter(c => k === '전체' || c.typeLabel === k); pos = 0; step = 0; showMeaning = showSyn = false;
   document.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.kind === k));
   render();
 }
@@ -179,13 +193,15 @@ document.getElementById('prev').onclick = () => go(-1);
 document.getElementById('next').onclick = () => go(1);
 document.getElementById('shuffle').onclick = () => {
   for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
-  pos = 0; step = 0; render();
+  pos = 0; step = 0; showMeaning = showSyn = false; render();
 };
 document.addEventListener('keydown', e => {
-  if (e.target.closest('input, textarea')) return;
+  const t = e.target instanceof Element ? e.target : null;
+  if (t && t.closest('input, textarea')) return;
   if (e.key === 'ArrowRight') go(1);
   else if (e.key === 'ArrowLeft') go(-1);
-  else if (e.key === ' ' || e.key === 'Enter') { if (!e.target.closest('button') || e.key === ' ') { e.preventDefault(); advance(); } }
+  // 스페이스는 항상 다음 내용 열기. Enter는 버튼 위에서는 그 버튼을 누르게 둔다.
+  else if (e.key === ' ' || (e.key === 'Enter' && !(t && t.closest('button')))) { e.preventDefault(); advance(); }
 });
 
 fetch('cards.json', { cache: 'no-cache' }).then(r => r.json()).then(data => {
