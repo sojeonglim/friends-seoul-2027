@@ -10,7 +10,17 @@
 
 ## 단어 퀴즈
 
-`/study-1/`: Hypothesis 주석으로 만든 퀴즈. 내용은 `study-1/cards.json`에 있다 (지금은 테스트용 10개). 주석을 고친 뒤 퀴즈에 반영하려면 cards.json을 다시 만들어야 한다.
+`/study-1/`: Hypothesis 주석 전체로 만든 퀴즈. 카드는 `study-1/cards.json`.
+
+주석을 고친 뒤 퀴즈에 반영하려면 cards.json을 다시 만든다:
+
+```
+curl -s "https://api.hypothes.is/api/search?uri=https://sojeonglim.github.io/friends-seoul-2027/&limit=200" \
+  -H "Authorization: Bearer $(cat ~/.config/hypothesis-token)" > /tmp/annotations.json
+python3 study-1/build_cards.py /tmp/annotations.json script.txt study-1/cards.json study-1/audio.json
+```
+
+`study-1/audio.json`: 한 단어 카드의 발음 녹음 주소(Wikimedia Commons). 과거형·복수형 등은 원형 녹음.
 
 ## 대본 고치기
 
