@@ -59,7 +59,9 @@ def build(rows, script_lines, audio):
     cards = []
     for r in rows:
         t = r['text']
-        tag = r['tags'][0] if r['tags'] else 'culture'  # 태그 없는 주석은 문화 설명으로 본다
+        if not r['tags'] or r['tags'][0] not in TYPE:  # 태그 없는 주석(극 배경지식 등)은 퀴즈에서 뺀다
+            continue
+        tag = r['tags'][0]
         q = quote_of(r)
         line = next((l for l in script_lines if q in l), '')
         if not line:

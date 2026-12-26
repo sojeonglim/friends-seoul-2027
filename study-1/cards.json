@@ -821,7 +821,7 @@
   "word": "invade Poland",
   "ko": "폴란드 침공",
   "meaning": "1939년 나치 독일의 폴란드 침공을 말한다. 이 침공으로 제2차 세계대전이 시작됐다. Chandler가 커피 하나 만든 걸로 \"폴란드도 침공할 수 있겠다\"며 과장하는 농담이다.",
-  "image": null,
+  "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT7mz4ceUxMwZXz2xBBSRosj1QIcsodqXiSRxhDFbGF5jd1-yTS3liNSgHz&s=10",
   "credit": "",
   "audio": []
  },
@@ -863,20 +863,6 @@
   "meaning": "햄, 피망, 양파를 넣은 미국식 오믈렛. Denver omelet이라고도 한다.",
   "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/FoodOmelete.jpg/500px-FoodOmelete.jpg",
   "credit": "Renee Comet, 퍼블릭 도메인, Wikimedia Commons",
-  "audio": []
- },
- {
-  "id": "bFlp8gBnEfKL4jshIiH47g",
-  "type": "culture",
-  "typeLabel": "문화",
-  "quote": "If I don't input those numbers",
-  "line": "Chandler: All right, kids, I gotta get to work. If I don't input those numbers,... it doesn't make much of a difference...",
-  "sentence": "If I don't input those numbers,...",
-  "word": "If I don't input those numbers",
-  "ko": "",
-  "meaning": "Chandler Bing from Friends works in statistical analysis and data reconfiguration for most of the series, before switching to junior advertising copywriter near the end.",
-  "image": "https://preview.redd.it/ok-but-i-wonder-what-was-chandlers-job-actually-about-v0-bcincb3ccuqd1.jpeg?auto=webp&s=e55f2d07daae8121a055f5959a8f8d9570bf9b9f",
-  "credit": "",
   "audio": []
  },
  {
@@ -1758,7 +1744,7 @@
   "word": "Pink Floyd",
   "ko": "핑크 플로이드",
   "meaning": "1965년 런던에서 결성된 영국 록 밴드. 콘서트에서 본 공연 전에 나오는 오프닝 공연(코미디언)은 관객이 기다리는 시간일 뿐이라는 비유다.",
-  "image": null,
+  "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTVTL1qhySGgLGPiIT38wMZhCNHHEsvSM6Pbvkb3evMTg&s=10",
   "credit": "",
   "audio": []
  },
@@ -2326,7 +2312,7 @@
   "word": "OB/GYN",
   "ko": "산부인과",
   "meaning": "obstetrics(산과) and gynecology(부인과)의 줄임말. 산부인과 또는 산부인과 의사를 말한다.",
-  "image": null,
+  "image": "https://i0.wp.com/post.healthline.com/wp-content/uploads/2020/07/Black-midwife-feeling-and-measuring-pregnant-womans-stomach-for-exam-1296x728-header-1.jpg?w=1155&h=1528",
   "credit": "",
   "audio": []
  },
