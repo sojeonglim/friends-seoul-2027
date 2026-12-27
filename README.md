@@ -20,6 +20,8 @@ curl -s "https://api.hypothes.is/api/search?uri=https://sojeonglim.github.io/fri
 python3 study-1/build_cards.py /tmp/annotations.json script.txt study-1/cards.json study-1/audio.json
 ```
 
+`study-1/exclude.json`: 퀴즈에서 뺄 주석 (주석 id와 표현). 태그 없는 주석도 자동으로 빠진다.
+
 `study-1/audio.json`: 한 단어 카드의 발음 녹음 주소(Wikimedia Commons). 과거형·복수형 등은 원형 녹음.
 
 ## 대본 고치기

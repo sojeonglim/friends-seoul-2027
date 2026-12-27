@@ -399,20 +399,6 @@
   ]
  },
  {
-  "id": "LH0ALPyAEfGVFefoOec3ug",
-  "type": "culture",
-  "typeLabel": "문화",
-  "quote": "Raindrops on roses",
-  "line": "Phoebe: (sings) Raindrops on roses and rabbits and kittens, (Rachel and Monica turn to look at her.) bluebells and sleigh bells and- something with mittens... La la la la...something and noodles with string. These are a few...",
-  "sentence": "Raindrops on roses and rabbits and kittens, bluebells and sleigh bells and- something with mittens...",
-  "word": "My Favorite Things",
-  "ko": "마이 페이버릿 싱스",
-  "meaning": "뮤지컬·영화 *사운드 오브 뮤직*(1959/1965)의 노래. \"Raindrops on roses and whiskers on kittens…\"로 시작한다. Phoebe가 가사를 틀리게 부르고 있다 (원래 가사는 rabbits가 아니라 whiskers on kittens, sleighbells 뒤에는 \"schnitzel with noodles\").",
-  "image": null,
-  "credit": "",
-  "audio": []
- },
- {
   "id": "6vZJFvyDEfGwek8Ss_gOGw",
   "type": "action",
   "typeLabel": "행동 묘사",
@@ -472,20 +458,6 @@
   "meaning": "현관 버저(인터폰 초인종)가 울리고 Chandler가 받다. get it: (전화·문을) 받다",
   "syn": "answer (the door)",
   "ant": "ignore",
-  "audio": []
- },
- {
-  "id": "LOrkFvyAEfGLjsN7RUvpHQ",
-  "type": "culture",
-  "typeLabel": "문화",
-  "quote": "Dear Diary moment",
-  "line": "Chandler: Ooh, this is a Dear Diary moment.",
-  "sentence": "Ooh, this is a Dear Diary moment.",
-  "word": "Dear Diary moment",
-  "ko": "",
-  "meaning": "일기를 \"Dear Diary(일기장에게)\"로 시작하는 관습에서 나온 표현. 일기장에 적어 둘 만큼 감동적이거나 중요한 순간이라는 뜻이다.",
-  "image": null,
-  "credit": "",
   "audio": []
  },
  {
@@ -2061,7 +2033,7 @@
   "word": "It's a Small World",
   "ko": "스몰 월드",
   "meaning": "디즈니 테마파크의 보트 놀이기구. 세계 여러 나라 옷을 입은 인형(기계 인형) 사이를 배를 타고 지나가며 \"It's a small world after all\" 노래가 계속 나온다. 452줄의 \"mechanical Dutch children\"이 이 인형들이다.",
-  "image": null,
+  "image": "https://deadline.com/wp-content/uploads/2016/02/its-a-small-world.jpg?w=1024",
   "credit": "",
   "audio": []
  },
@@ -2436,20 +2408,6 @@
   "meaning": "치아 교정 전문의",
   "syn": "dental specialist",
   "ant": "",
-  "audio": []
- },
- {
-  "id": "NoE35vyAEfG6mIPHc87QiQ",
-  "type": "culture",
-  "typeLabel": "문화",
-  "quote": "Geller-Willick-Bunch",
-  "line": "Ross: Of course not, I'm... suggesting Geller-Willick-Bunch.",
-  "sentence": "suggesting Geller-Willick-Bunch.",
-  "word": "Geller-Willick-Bunch",
-  "ko": "",
-  "meaning": "미국에서는 아이 성을 부모 성을 하이픈(-)으로 이어 붙여 짓기도 한다. Willick은 Carol, Bunch는 Susan, Geller는 Ross의 성이다. 세 성을 다 붙이자는 Ross의 제안이 웃음 포인트다.",
-  "image": null,
-  "credit": "",
   "audio": []
  },
  {

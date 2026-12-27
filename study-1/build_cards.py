@@ -3,6 +3,8 @@
 사용법: python3 build_cards.py annotations.json script.txt cards.json audio.json
   annotations.json : Hypothesis 검색 API 응답 (rows)
   audio.json       : {"단어": "mp3 주소"} 발음 녹음 (없으면 빈 객체)
+
+같은 폴더의 exclude.json({"주석 id": "표현"})에 든 주석은 퀴즈에서 뺀다.
 """
 import json
 import re
@@ -55,9 +57,11 @@ def sentence(line, quote):
     return hit
 
 
-def build(rows, script_lines, audio):
+def build(rows, script_lines, audio, exclude=()):
     cards = []
     for r in rows:
+        if r['id'] in exclude:
+            continue
         t = r['text']
         if not r['tags'] or r['tags'][0] not in TYPE:  # 태그 없는 주석(극 배경지식 등)은 퀴즈에서 뺀다
             continue
@@ -101,6 +105,9 @@ if __name__ == '__main__':
     rows = json.load(open(ann))['rows']
     lines = open(script, encoding='utf-8').read().split('\n')
     audio = json.load(open(audio_path))
-    cards = build(rows, lines, audio)
+    import os
+    ex_path = os.path.join(os.path.dirname(os.path.abspath(out)), 'exclude.json')
+    exclude = json.load(open(ex_path)) if os.path.exists(ex_path) else {}
+    cards = build(rows, lines, audio, exclude)
     json.dump(cards, open(out, 'w'), ensure_ascii=False, indent=1)
     print(len(cards), 'cards')
