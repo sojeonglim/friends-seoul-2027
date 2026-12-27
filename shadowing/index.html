@@ -283,7 +283,8 @@ $('recStart').onclick = async () => {
     $('recStart').textContent = '● 새로 녹음';
     msg(`녹음 ${fmt(recMs / 1000)} · .${extOf(mime)} 파일 · 페이지를 닫기 전에 다운로드하세요.`);
   };
-  recorder.start(1000);
+  // 조각(timeslice) 없이 한 번에 받는다. 조각으로 받으면 m4a 머리에 길이가 0으로 적혀 일부 앱에서 0~1초로 보인다
+  recorder.start();
   recFrom = performance.now(); clearInterval(recTimer); recTimer = setInterval(recClock, 250);
   show(['recDot', 'recPause', 'recStop', 'recTime']); $('recDot').classList.add('live'); msg('녹음 중');
   recClock();
