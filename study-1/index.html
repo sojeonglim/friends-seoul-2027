@@ -91,6 +91,8 @@
   .chip.review { border-color: var(--accent); color: var(--accent); }
   .chip.review[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
   .chip.review:disabled { opacity: .4; cursor: default; }
+  .reset { border: 0; background: none; color: var(--muted); font-size: 13px; text-decoration: underline; padding: 0; white-space: nowrap; }
+  .reset.confirm { color: var(--accent); font-weight: 600; }
   .done { display: grid; gap: 10px; justify-items: center; text-align: center; padding: 24px 0; }
   .done p { margin: 0; color: var(--muted); }
   .done button { border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 8px 16px; }
@@ -110,6 +112,7 @@
     <span id="count">0 / 0</span>
     <span class="mark" id="mark"></span>
     <div class="progress" aria-hidden="true"><i id="progress" style="width:0"></i></div>
+    <button class="reset" id="reset" hidden>모른다 초기화</button>
   </div>
 
   <section class="q" aria-label="문제">
@@ -242,9 +245,25 @@ function finish() {
 }
 $('doneReview').onclick = () => setKind('모른다');
 
+// 모른다 초기화: 한 번 누르면 확인 문구, 3초 안에 한 번 더 누르면 모른다 표시만 지운다
+let resetTimer = null;
+function resetLabel() { $('reset').textContent = '모른다 초기화'; $('reset').classList.remove('confirm'); }
+$('reset').onclick = () => {
+  if (!$('reset').classList.contains('confirm')) {
+    $('reset').textContent = `${unknownCount()}개 지우기 확인`; $('reset').classList.add('confirm');
+    clearTimeout(resetTimer); resetTimer = setTimeout(resetLabel, 3000);
+    return;
+  }
+  clearTimeout(resetTimer); resetLabel();
+  for (const id of Object.keys(marks)) if (marks[id] === 'unknown') delete marks[id];
+  saveMarks();
+  if (kind === '모른다') setKind('전체'); else render();
+};
+
 function updateReviewChip() {
   const b = document.querySelector('.chip.review'); if (!b) return;
   const n = unknownCount();
+  $('reset').hidden = !n;
   b.textContent = `모른다 ${n}`;
   b.disabled = !n && kind !== '모른다';
 }
