@@ -136,8 +136,6 @@ function render(items) {
   }).join('');
   document.getElementById('acts').innerHTML = items.filter(it => it.type === 'act')
     .map((it, i) => `<a href="#act-${i + 1}">${esc(it.text)}</a>`).join('');
-  // 검색용 원래 내용
-  for (const el of main.querySelectorAll('p, h2')) el.dataset.html = el.innerHTML;
 }
 
 function renderChips(items) {
@@ -198,12 +196,13 @@ document.getElementById('toggle').onclick = () =>
 // 검색: 대사·지문 안의 글자를 표시하고 Enter로 다음 결과로 이동
 let marks = [], cur = -1;
 function search(q) {
-  for (const el of document.querySelectorAll('#script [data-html]')) el.innerHTML = el.dataset.html;
+  // 검색 표시만 걷어낸다. 대본을 통째로 다시 그리면 Hypothesis 주석 하이라이트까지 지워진다
+  for (const mk of marks) { const par = mk.parentNode; if (!par) continue; mk.replaceWith(mk.textContent); par.normalize(); }
   marks = []; cur = -1;
   const hits = document.getElementById('hits');
   if (!q) { hits.textContent = ''; document.getElementById('prev').hidden = document.getElementById('next').hidden = true; return; }
   const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
-  for (const el of document.querySelectorAll('#script [data-html]')) {
+  for (const el of document.querySelectorAll('#script p, #script h2')) {
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
     for (const t of nodes) {
@@ -241,6 +240,8 @@ try {
   if (!res.ok) throw new Error(res.status);
   const items = parseScript(await res.text());
   render(items); renderChips(items); update();
+  const h = document.createElement('script'); h.src = 'https://hypothes.is/embed.js'; h.async = true;
+  document.head.append(h);
 } catch (e) {
   document.getElementById('script').innerHTML = `<p class="error">대본을 불러오지 못했습니다 (${esc(String(e.message || e))}).</p>`;
 }
