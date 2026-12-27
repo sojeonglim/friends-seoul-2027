@@ -21,8 +21,7 @@
 주석을 고친 뒤 퀴즈에 반영하려면 cards.json을 다시 만든다:
 
 ```
-curl -s "https://api.hypothes.is/api/search?uri=https://sojeonglim.github.io/friends-seoul-2027/&limit=200" \
-  -H "Authorization: Bearer $(cat ~/.config/hypothesis-token)" > /tmp/annotations.json
+curl -s "https://api.hypothes.is/api/search?uri=https://sojeonglim.github.io/friends-seoul-2027/&limit=200&group=__world__" > /tmp/annotations.json
 python3 study-1/build_cards.py /tmp/annotations.json script.txt study-1/cards.json study-1/audio.json
 ```
 
