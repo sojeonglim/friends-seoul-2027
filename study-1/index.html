@@ -79,9 +79,21 @@
   .row:disabled { cursor: default; }
   .row:disabled .val { color: var(--muted); background: none; font-weight: 400; font-size: 15px; }
 
-  .nav { display: flex; justify-content: space-between; gap: 10px; }
-  .nav button { border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 8px 16px; }
+  /* 아래 버튼: 이전 | 모른다 | 안다. 모른다/안다는 표시하고 다음 카드로 */
+  .nav { display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; }
+  .nav button { border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 10px 14px; font-weight: 600; }
   .nav button:disabled { opacity: .4; cursor: default; }
+  #prev { font-weight: 400; }
+  #unknown { color: var(--accent); border-color: var(--accent); }
+  #known { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .mark { font-size: 13px; color: var(--muted); }
+  .mark.no { color: var(--accent); }
+  .chip.review { border-color: var(--accent); color: var(--accent); }
+  .chip.review[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .chip.review:disabled { opacity: .4; cursor: default; }
+  .done { display: grid; gap: 10px; justify-items: center; text-align: center; padding: 24px 0; }
+  .done p { margin: 0; color: var(--muted); }
+  .done button { border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 8px 16px; }
   @media (prefers-reduced-motion: reduce) { .progress i { transition: none; } }
 </style>
 </head>
@@ -96,6 +108,7 @@
 
   <div class="bar">
     <span id="count">0 / 0</span>
+    <span class="mark" id="mark"></span>
     <div class="progress" aria-hidden="true"><i id="progress" style="width:0"></i></div>
   </div>
 
@@ -117,8 +130,13 @@
   </section>
 
   <div class="nav">
-    <button id="prev">← 이전</button>
-    <button id="next">다음 →</button>
+    <button id="prev" aria-label="이전 카드">←</button>
+    <button id="unknown">모른다</button>
+    <button id="known">안다</button>
+  </div>
+  <div class="done" id="done" hidden>
+    <p id="doneText"></p>
+    <button id="doneReview">모른다만 다시 보기</button>
   </div>
 </div>
 
@@ -129,7 +147,13 @@ const KINDS = ['전체', '단어', '숙어', '구동사', '문법', '행동 묘�
 const ROWS = ['meaning', 'syn', 'ant'];
 const $ = id => document.getElementById(id);
 
-let all = [], deck = [], pos = 0;
+let all = [], deck = [], pos = 0, kind = '전체';
+// 카드 id → 'known' | 'unknown'. 이 브라우저에만 저장된다
+const KEY = 'friends-quiz-marks';
+let marks = {};
+try { marks = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { marks = {}; }
+const saveMarks = () => { try { localStorage.setItem(KEY, JSON.stringify(marks)); } catch {} };
+const unknownCount = () => all.filter(c => marks[c.id] === 'unknown').length;
 let open = { meaning: false, syn: false, ant: false };  // 줄마다 보이기 여부
 const player = new Audio();
 
@@ -164,8 +188,11 @@ function render() {
   $('count').textContent = deck.length ? `${pos + 1} / ${deck.length}` : '0 / 0';
   $('progress').style.width = deck.length ? `${(pos + 1) / deck.length * 100}%` : '0';
   $('prev').disabled = pos <= 0;
-  $('next').disabled = pos >= deck.length - 1;
   const c = deck[pos];
+  $('unknown').disabled = $('known').disabled = !c;
+  $('mark').textContent = c && marks[c.id] ? (marks[c.id] === 'known' ? '· 안다' : '· 모른다') : '';
+  $('mark').classList.toggle('no', !!c && marks[c.id] === 'unknown');
+  updateReviewChip();
   if (!c) { $('word').textContent = '카드가 없습니다'; $('line').textContent = ''; return; }
   const culture = c.type === 'culture';
   $('photo').hidden = !culture; $('head').hidden = culture;
@@ -193,12 +220,39 @@ $('speak').onclick = () => {
 for (const r of ROWS) $('row-' + r).onclick = () => { open[r] = !open[r]; renderRows(); };
 
 function reset() { open = { meaning: false, syn: false, ant: false }; }
-function go(d) { const n = pos + d; if (n < 0 || n >= deck.length) return; pos = n; reset(); render(); }
+function go(d) { const n = pos + d; if (n < 0 || n >= deck.length) return; pos = n; reset(); $('done').hidden = true; render(); }
 $('prev').onclick = () => go(-1);
-$('next').onclick = () => go(1);
+
+// 표시하고 다음 카드로. 마지막 카드면 끝 화면
+function answer(v) {
+  const c = deck[pos]; if (!c) return;
+  marks[c.id] = v; saveMarks();
+  if (pos < deck.length - 1) { pos++; reset(); render(); }
+  else finish();
+}
+$('known').onclick = () => answer('known');
+$('unknown').onclick = () => answer('unknown');
+
+function finish() {
+  render();
+  const n = unknownCount();
+  $('doneText').textContent = n ? `끝까지 봤습니다. 모른다 ${n}개` : '끝까지 봤습니다. 모른다로 표시한 카드가 없습니다.';
+  $('doneReview').hidden = !n;
+  $('done').hidden = false;
+}
+$('doneReview').onclick = () => setKind('모른다');
+
+function updateReviewChip() {
+  const b = document.querySelector('.chip.review'); if (!b) return;
+  const n = unknownCount();
+  b.textContent = `모른다 ${n}`;
+  b.disabled = !n && kind !== '모른다';
+}
 
 function setKind(k) {
-  deck = all.filter(c => k === '전체' || c.typeLabel === k); pos = 0; reset();
+  kind = k;
+  deck = all.filter(c => k === '전체' || (k === '모른다' ? marks[c.id] === 'unknown' : c.typeLabel === k)); pos = 0; reset();
+  $('done').hidden = true;
   document.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.kind === k));
   render();
 }
@@ -213,7 +267,8 @@ document.addEventListener('keydown', e => {
 fetch('cards.json', { cache: 'no-cache' }).then(r => r.json()).then(data => {
   all = data;
   const kinds = KINDS.filter(k => k === '전체' || all.some(c => c.typeLabel === k));
-  $('filters').innerHTML = kinds.map(k => `<button class="chip" data-kind="${esc(k)}" aria-pressed="false">${esc(k)}</button>`).join('');
+  $('filters').innerHTML = kinds.map(k => `<button class="chip" data-kind="${esc(k)}" aria-pressed="false">${esc(k)}</button>`).join('')
+    + '<button class="chip review" data-kind="모른다" aria-pressed="false">모른다 0</button>';
   $('filters').onclick = e => { const b = e.target.closest('.chip'); if (b) setKind(b.dataset.kind); };
   setKind('전체');
 }).catch(e => { $('word').textContent = '카드를 불러오지 못했습니다'; $('line').textContent = e.message; });
