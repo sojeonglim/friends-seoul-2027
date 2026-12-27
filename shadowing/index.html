@@ -254,7 +254,8 @@ const show = (ids) => { for (const id of ['recStart', ...ROW_IDS]) $(id).hidden 
 const msg = (text, err) => { $('recMsg').textContent = text || ''; $('recMsg').classList.toggle('err', !!err); syncRow(); };
 const recClock = () => { const ms = recMs + (recorder && recorder.state === 'recording' ? performance.now() - recFrom : 0); $('recTime').textContent = fmt(ms / 1000); };
 function pickType() {
-  for (const t of ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg;codecs=opus'])
+  // 아이폰 음성 메모·갤럭시 녹음 앱과 같은 m4a(AAC)를 먼저, 안 되면 webm
+  for (const t of ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'])
     if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) return t;
   return '';
 }
@@ -280,7 +281,7 @@ $('recStart').onclick = async () => {
     stream.getTracks().forEach(tr => tr.stop());
     show(['recStart', 'recTime', 'recPlay', 'recDownload', 'recDiscard']);
     $('recStart').textContent = '● 새로 녹음';
-    msg(`녹음 ${fmt(recMs / 1000)} · 페이지를 닫기 전에 다운로드하세요.`);
+    msg(`녹음 ${fmt(recMs / 1000)} · .${extOf(mime)} 파일 · 페이지를 닫기 전에 다운로드하세요.`);
   };
   recorder.start(1000);
   recFrom = performance.now(); clearInterval(recTimer); recTimer = setInterval(recClock, 250);
