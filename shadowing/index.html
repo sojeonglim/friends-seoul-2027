@@ -33,28 +33,36 @@
   button { cursor: pointer; }
   button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-  .top { position: fixed; inset: 0 0 auto; z-index: 2; display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  .top { position: fixed; inset: 0 0 auto; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     padding: calc(env(safe-area-inset-top, 0px) + 12px) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
     background: linear-gradient(var(--bg) 70%, transparent); }
   .top h1 { margin: 0; font: 800 20px/1 var(--display); }
   .top nav { display: flex; gap: 12px; font-size: 14px; }
   .top a { color: var(--muted); }
+  .tools { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+  .acts { display: flex; gap: 4px; }
+  .acts button, .size button { border: 1px solid var(--line); background: var(--card); border-radius: 999px; height: 30px; padding: 0 10px; font-size: 13px; }
+  .size { display: flex; align-items: center; gap: 4px; }
+  .size button { width: 30px; padding: 0; font-weight: 600; }
+  .size button:disabled { opacity: .35; cursor: default; }
+  .size output { min-width: 2.6em; text-align: center; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 
   /* 대본 스크롤 영역 */
-  .stage { position: fixed; inset: 0; overflow: hidden;
+  .stage { position: fixed; inset: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none;
     -webkit-mask-image: linear-gradient(transparent 0, #000 18%, #000 72%, transparent 100%);
             mask-image: linear-gradient(transparent 0, #000 18%, #000 72%, transparent 100%); }
-  .track { max-width: 720px; margin: 0 auto; padding: 0 max(20px, env(safe-area-inset-right, 0px)) 70vh max(20px, env(safe-area-inset-left, 0px));
-    will-change: transform; }
+  .stage::-webkit-scrollbar { display: none; }
+  .track { max-width: 720px; margin: 0 auto; padding: 33vh max(20px, env(safe-area-inset-right, 0px)) 70vh max(20px, env(safe-area-inset-left, 0px)); }
   .item { margin: 0 0 18px; transition: color .25s, opacity .25s; color: var(--muted); }
   .item.past { opacity: .45; }
   .item.cur { color: var(--fg); }
-  .item.line { font-size: 22px; line-height: 1.5; }
+  .track { --fs: 1; }
+  .item.line { font-size: calc(22px * var(--fs)); line-height: 1.5; }
   .item.line b { font-weight: 600; margin-right: 6px; }
   .item.cur.line b { color: var(--accent); }
   .item.line i { font-style: italic; opacity: .7; }
-  .item.direction, .item.scene { font-size: 16px; font-style: italic; }
-  .item.act { font: 800 28px/1.2 var(--display); color: var(--fg); margin: 32px 0 20px; }
+  .item.direction, .item.scene { font-size: calc(16px * var(--fs)); font-style: italic; }
+  .item.act { font: 800 calc(28px * var(--fs))/1.2 var(--display); color: var(--fg); margin: 32px 0 20px; }
   .item.title, .item.meta { display: none; }
 
   /* 아래 조작바 */
@@ -85,7 +93,8 @@
   #recMsg.err { color: #dc2626; }
   .rec a.btn { color: inherit; text-decoration: none; }
   @media (prefers-reduced-motion: reduce) { .rec .dot.live { animation: none; } }
-  @media (max-width: 480px) { .item.line { font-size: 20px; } .speed { margin-left: 0; } }
+  @media (max-width: 480px) { .item.line { font-size: calc(20px * var(--fs)); } .speed { margin-left: 0; } .top h1 { font-size: 17px; }
+    .top { background: linear-gradient(var(--bg) 85%, transparent); padding-bottom: 14px; } }
   @media (prefers-reduced-motion: reduce) { .item { transition: none; } }
 </style>
 </head>
@@ -94,6 +103,14 @@
 
 <header class="top">
   <h1>Friends 섀도잉</h1>
+  <div class="tools">
+    <div class="acts" id="acts" aria-label="막 이동"></div>
+    <div class="size" aria-label="글자 크기">
+      <button id="fsDown" aria-label="글자 작게">가-</button>
+      <output id="fsVal">100%</output>
+      <button id="fsUp" aria-label="글자 크게">가+</button>
+    </div>
+  </div>
   <nav><a href="../">대본</a><a href="../study-1/">단어 퀴즈</a></nav>
 </header>
 
@@ -152,6 +169,9 @@ const words = s => (s.replace(/\([^)]*\)/g, ' ').match(/[A-Za-z0-9']+/g) || []).
 
 let els = [], start = [], dur = [], total = 0;   // x1.0 기준 초
 let rate = 1, t = 0, playing = false, last = 0;
+let actIdx = [];                                 // 막 제목 줄 번호
+let fs = 1;                                      // 글자 크기 배율
+let userScroll = false, resumeAfter = false, settleTimer = null, lastSetTop = -1;
 
 function secondsFor(it) {
   if (it.type === 'line') return Math.max(MIN_LINE, words(it.text) / WPM * 60);
@@ -167,6 +187,8 @@ function build(items) {
     return `<p class="item ${it.type}">${esc(it.text)}</p>`;
   }).join('');
   els = [...track.children];
+  actIdx = items.map((it, i) => it.type === 'act' ? i : -1).filter(i => i >= 0);
+  $('acts').innerHTML = actIdx.map(i => `<button data-i="${i}">${esc(items[i].text)}</button>`).join('');
   let acc = 0;
   items.forEach((it, i) => { start[i] = acc; dur[i] = secondsFor(it); acc += dur[i]; });
   total = acc;
@@ -183,13 +205,25 @@ function locate(time) {
 }
 
 let curIdx = -1;
-function paint() {
-  const [i, f] = locate(t);
-  // 지금 줄의 위쪽이 읽는 위치에 오도록, 다음 줄까지 부드럽게 이동
+const stage = () => $('stage');
+const readAt = () => stage().clientHeight * 0.33;
+// 시각 t → 스크롤 위치: 지금 줄 위쪽이 읽는 위치에 오고, 다음 줄까지 일정하게 이동
+function topFor(time) {
+  const [i, f] = locate(time);
   const a = els[i].offsetTop, b = i + 1 < els.length ? els[i + 1].offsetTop : a + els[i].offsetHeight;
-  const y = a + (b - a) * f - els[0].offsetTop;
-  const readAt = $('stage').clientHeight * 0.33;
-  $('track').style.transform = `translate3d(0, ${readAt - y}px, 0)`;
+  return a + (b - a) * f - readAt();
+}
+// 스크롤 위치 → 시각 t (사람이 스크롤했을 때)
+function timeFor(top) {
+  const y = top + readAt();
+  let lo = 0, hi = els.length - 1;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (els[mid].offsetTop <= y) lo = mid; else hi = mid - 1; }
+  const a = els[lo].offsetTop, b = lo + 1 < els.length ? els[lo + 1].offsetTop : a + els[lo].offsetHeight;
+  const f = b > a ? Math.min(1, Math.max(0, (y - a) / (b - a))) : 0;
+  return Math.min(total, Math.max(0, start[lo] + dur[lo] * f));
+}
+function mark() {
+  const [i] = locate(t);
   if (i !== curIdx) {
     els.forEach((el, k) => { el.classList.toggle('cur', k === i); el.classList.toggle('past', k < i); });
     curIdx = i;
@@ -198,9 +232,18 @@ function paint() {
   $('tAll').textContent = fmt(total / rate);
   $('seek').value = total ? Math.round(t / total * 1000) : 0;
 }
+// 시각에 맞춰 스크롤을 옮긴다 (이 스크롤은 사람이 한 것으로 치지 않는다)
+function paint() {
+  if (!els.length) return;
+  const top = Math.round(topFor(t));
+  lastSetTop = top;
+  stage().scrollTop = top;
+  mark();
+}
 
 function tick(now) {
   if (!playing) return;
+  if (userScroll) { last = now; requestAnimationFrame(tick); return; }  // 손으로 움직이는 동안은 멈춰 둔다
   const dt = (now - last) / 1000; last = now;
   t = Math.min(total, t + dt * rate);
   paint();
@@ -234,9 +277,13 @@ $('restart').onclick = () => { t = 0; setPlaying(false); paint(); };
 $('rate').onchange = e => setRate(+e.target.value);
 $('goal').onchange = e => { const m = +e.target.value; if (m > 0) setRate(total / (m * 60)); };
 $('seek').oninput = e => { t = total * (+e.target.value / 1000); paint(); };
-// 대본을 누르면 그 줄부터
+// 대본을 짧게 누르면 그 줄부터 (끌어서 스크롤한 경우는 무시)
+let downAt = null;
+$('track').addEventListener('pointerdown', e => { downAt = { x: e.clientX, y: e.clientY, top: stage().scrollTop }; });
 $('track').onclick = e => {
+  if (downAt && (Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 8 || Math.abs(stage().scrollTop - downAt.top) > 8)) return;
   const el = e.target.closest('.item'); const i = els.indexOf(el); if (i < 0) return;
+  userScroll = false; clearTimeout(settleTimer);
   t = start[i]; paint();
 };
 document.addEventListener('keydown', e => {
@@ -244,6 +291,50 @@ document.addEventListener('keydown', e => {
   if (e.key === ' ') { e.preventDefault(); setPlaying(!playing); }
 });
 addEventListener('resize', paint);
+
+// ---- 손으로 스크롤: 그 자리로 위치를 옮기고, 움직임이 멈추면 원래 상태로 ----
+function beginUser() {
+  if (!userScroll) { userScroll = true; resumeAfter = playing; }
+}
+function settle() {
+  clearTimeout(settleTimer);
+  settleTimer = setTimeout(() => {
+    userScroll = false;
+    t = timeFor(stage().scrollTop); mark();
+    if (resumeAfter && playing) last = performance.now();
+  }, 500);
+}
+stage().addEventListener('scroll', () => {
+  if (Math.abs(stage().scrollTop - lastSetTop) <= 1) return;   // 자동 스크롤이 옮긴 것
+  beginUser();
+  t = timeFor(stage().scrollTop); mark();
+  lastSetTop = stage().scrollTop;
+  settle();
+}, { passive: true });
+for (const ev of ['touchstart', 'wheel', 'pointerdown']) stage().addEventListener(ev, e => {
+  if (ev === 'pointerdown' && e.pointerType !== 'mouse') return;
+  beginUser(); settle();
+}, { passive: true });
+stage().addEventListener('touchmove', settle, { passive: true });
+
+// ---- 막 이동 ----
+$('acts').onclick = e => {
+  const b = e.target.closest('button[data-i]'); if (!b) return;
+  t = start[+b.dataset.i]; paint();
+};
+
+// ---- 글자 크기 ----
+const FS = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 1.75];
+function setFs(v) {
+  fs = FS.includes(v) ? v : 1;
+  $('track').style.setProperty('--fs', fs);
+  $('fsVal').textContent = Math.round(fs * 100) + '%';
+  $('fsDown').disabled = fs === FS[0]; $('fsUp').disabled = fs === FS[FS.length - 1];
+  try { localStorage.setItem('friends-shadow-fs', String(fs)); } catch {}
+  paint();   // 줄 높이가 바뀌었으니 지금 위치를 다시 맞춘다
+}
+$('fsDown').onclick = () => setFs(FS[Math.max(0, FS.indexOf(fs) - 1)]);
+$('fsUp').onclick = () => setFs(FS[Math.min(FS.length - 1, FS.indexOf(fs) + 1)]);
 
 // ---- 녹음: 브라우저 안에서만. 서버나 저장소로 보내지 않는다 ----
 let recorder = null, chunks = [], stream = null, blobUrl = null, recMs = 0, recFrom = 0, recTimer = null;
@@ -331,6 +422,8 @@ try {
   if (!res.ok) throw new Error(res.status);
   build(parseScript(await res.text()));
   let saved = 1; try { saved = +localStorage.getItem('friends-shadow-rate') || 1; } catch {}
+  let savedFs = 1; try { savedFs = +localStorage.getItem('friends-shadow-fs') || 1; } catch {}
+  setFs(savedFs);
   setRate(saved);
   setPlaying(false);
 } catch (e) {
