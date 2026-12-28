@@ -84,10 +84,25 @@ function wrap(range, id) {
   return made;
 }
 
+// 한 번에 최대 200개라서, 마지막 주석의 작성 시각 다음부터 이어서 받는다 (search_after)
+export async function fetchAll() {
+  const all = [], seen = new Set();
+  let after = '';
+  for (let page = 0; page < 50; page++) {
+    const url = `${API}?uri=${encodeURIComponent(PAGE)}&group=__world__&limit=200&sort=created&order=asc`
+      + (after ? `&search_after=${encodeURIComponent(after)}` : '');
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('주석 ' + res.status);
+    const rows = (await res.json()).rows;
+    for (const r of rows) if (!seen.has(r.id)) { seen.add(r.id); all.push(r); }
+    if (rows.length < 200) break;
+    after = rows[rows.length - 1].created;
+  }
+  return all;
+}
+
 export async function loadNotes(root) {
-  const res = await fetch(`${API}?uri=${encodeURIComponent(PAGE)}&group=__world__&limit=200&sort=created&order=asc`);
-  if (!res.ok) throw new Error('주석 ' + res.status);
-  const rows = (await res.json()).rows.filter(r => r.target && r.target[0] && r.target[0].selector);
+  const rows = (await fetchAll()).filter(r => r.target && r.target[0] && r.target[0].selector);
   const text = root.textContent;
   // 위치 계산을 먼저 다 하고, 뒤에서부터 감싸야 앞의 위치가 밀리지 않는다
   const found = [];
